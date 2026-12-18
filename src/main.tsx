@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { setupIonicReact } from '@ionic/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -58,3 +59,8 @@ async function bootstrap() {
 }
 
 void bootstrap();
+
+// Web build: offline support (service worker in public/sw.js).
+if (import.meta.env.PROD && Capacitor.getPlatform() === 'web' && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+}

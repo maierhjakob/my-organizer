@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MyOrganizer">
+  <title>MyOrganizer</title>
+  <rect width="512" height="512" fill="#fcf9f6"/>
+  <rect x="96" y="120" width="320" height="76" rx="38" fill="#1d2440"/>
+  <rect x="96" y="226" width="320" height="76" rx="38" fill="#e9e2d8"/>
+  <rect x="96" y="332" width="220" height="76" rx="38" fill="#e9e2d8"/>
+  <circle cx="134" cy="158" r="22" fill="#fcf9f6"/>
+  <path d="M124 158l8 8 15-16" fill="none" stroke="#1d2440" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="134" cy="264" r="20" fill="none" stroke="#1d2440" stroke-opacity=".35" stroke-width="5"/>
+  <circle cx="134" cy="370" r="20" fill="none" stroke="#1d2440" stroke-opacity=".35" stroke-width="5"/>
+</svg>

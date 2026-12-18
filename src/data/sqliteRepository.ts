@@ -90,7 +90,10 @@ export async function openSqliteRepository(): Promise<SqliteRepository> {
     const { defineCustomElements } = await import('jeep-sqlite/loader');
     await defineCustomElements(window);
     if (!document.querySelector('jeep-sqlite')) {
-      document.body.appendChild(document.createElement('jeep-sqlite'));
+      const el = document.createElement('jeep-sqlite');
+      // Where sql-wasm.wasm lives; jeep-sqlite defaults to /assets, which misses a base path.
+      el.setAttribute('wasmpath', `${import.meta.env.BASE_URL}assets`);
+      document.body.appendChild(el);
     }
     await customElements.whenDefined('jeep-sqlite');
     await sqlite.initWebStore();

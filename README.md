@@ -68,6 +68,15 @@ Ionic runs in `ios` mode everywhere; most controls are plain elements styled by 
 - Drag: mouse drag on desktop, long-press (~0.2 s) on touch devices.
 - The tag filter is remembered in `localStorage` (UI state only, not synced).
 
+## Web (GitHub Pages)
+
+Every push to `main` builds and deploys the web app to
+https://maierhjakob.github.io/my-organizer/ (`.github/workflows/pages.yml`: lint, tests, build
+with `BASE_PATH=/my-organizer/`). On an iPhone: open it in Safari → Share → "Add to Home Screen";
+it then starts full-screen and works offline (`public/sw.js`). Data lives in the browser
+(IndexedDB) of that device. Drive sync needs the repository variable `VITE_GOOGLE_CLIENT_ID` and
+`https://maierhjakob.github.io` as an authorized JavaScript origin of that OAuth web client.
+
 ## Android
 
 ```bash
