@@ -20,7 +20,9 @@
     "headlinePrefix": "Meine",
     "headlineAccent": "Wochen",
     "empty": "Nichts geplant",
-    "backlogHint": "Irgendwann erledigen"
+    "backlogHint": "Irgendwann erledigen",
+    "showDone": "{{count}} erledigt",
+    "hideDone": "Erledigte ausblenden"
   },
   "todo": {
     "new": "Neues Todo",
@@ -33,7 +35,7 @@
     "done": "Erledigt",
     "markDone": "Als erledigt markieren",
     "markOpen": "Als offen markieren",
-    "quickAddPlaceholder": "Neues Todo für heute …",
+    "quickAddPlaceholder": "Neues Todo … z. B. „Anna anrufen morgen #tag“",
     "overdueSince": "seit {{date}}",
     "list": "Liste",
     "titlePlaceholder": "Was steht an?",
@@ -97,5 +99,16 @@
     "system": "System",
     "light": "Hell",
     "dark": "Dunkel"
+  },
+  "quickAdd": {
+    "keepAsText": "„{{text}}“ als Text behalten"
+  },
+  "checklist": {
+    "title": "Checkliste",
+    "item": "Checklisten-Eintrag",
+    "addPlaceholder": "Eintrag hinzufügen …",
+    "remove": "„{{text}}“ entfernen",
+    "progress": "Checkliste: {{done}} von {{total}} erledigt",
+    "packingList": "Packliste einfügen"
   }
 }

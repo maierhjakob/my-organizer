@@ -1,8 +1,8 @@
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { IonIcon } from '@ionic/react';
-import { addOutline } from 'ionicons/icons';
-import type { ReactNode } from 'react';
+import { addOutline, chevronDownOutline, chevronForwardOutline } from 'ionicons/icons';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { IsoDate, Tag, Todo } from '../../domain/types';
 import { SortableTodoCard } from '../todo/SortableTodoCard';
@@ -13,6 +13,8 @@ interface Props {
   todos: Todo[];
   tags: Record<string, Tag>;
   today: IsoDate;
+  /** The todo being dragged, kept visible even while the done section is collapsed. */
+  activeId?: string | null;
   className?: string;
   onAdd: () => void;
   onToggleDone: (id: string) => void;
@@ -26,6 +28,7 @@ export function Column({
   todos,
   tags,
   today,
+  activeId,
   className,
   onAdd,
   onToggleDone,
@@ -33,6 +36,10 @@ export function Column({
 }: Props) {
   const { t } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({ id: columnId });
+  const [showDone, setShowDone] = useState(false);
+  const doneCount = todos.filter((todo) => todo.done).length;
+  // Done todos are sorted to the bottom; hide them unless expanded (but never the dragged one).
+  const visible = showDone ? todos : todos.filter((todo) => !todo.done || todo.id === activeId);
   return (
     <section
       ref={setNodeRef}
@@ -50,10 +57,13 @@ export function Column({
           <IonIcon icon={addOutline} />
         </button>
       </header>
-      <SortableContext items={todos.map((todo) => todo.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        items={visible.map((todo) => todo.id)}
+        strategy={verticalListSortingStrategy}
+      >
         <div className="column__cards">
           {todos.length === 0 && <p className="column__empty">{t('board.empty')}</p>}
-          {todos.map((todo) => (
+          {visible.map((todo) => (
             <SortableTodoCard
               key={todo.id}
               todo={todo}
@@ -65,6 +75,17 @@ export function Column({
           ))}
         </div>
       </SortableContext>
+      {doneCount > 0 && (
+        <button
+          type="button"
+          className="column__done-toggle"
+          aria-expanded={showDone}
+          onClick={() => setShowDone((v) => !v)}
+        >
+          <IonIcon icon={showDone ? chevronDownOutline : chevronForwardOutline} />
+          {t(showDone ? 'board.hideDone' : 'board.showDone', { count: doneCount })}
+        </button>
+      )}
     </section>
   );
 }

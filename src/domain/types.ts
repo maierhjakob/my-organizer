@@ -26,6 +26,14 @@ export type Tag = z.infer<typeof TagSchema>;
 export const TodoListSchema = NamedItemSchema;
 export type TodoList = z.infer<typeof TodoListSchema>;
 
+/** One line of a todo's checklist. */
+export const ChecklistItemSchema = z.object({
+  id: z.string().min(1),
+  text: z.string(),
+  done: z.boolean(),
+});
+export type ChecklistItem = z.infer<typeof ChecklistItemSchema>;
+
 export const TodoSchema = z.object({
   id: z.string().min(1),
   /** The list the todo belongs to. Empty only for data from before lists existed. */
@@ -38,6 +46,8 @@ export const TodoSchema = z.object({
   sortKey: z.string().min(1),
   done: z.boolean(),
   tagIds: z.array(z.string()),
+  /** Sub-steps, in display order. Missing in data from before checklists existed. */
+  checklist: z.array(ChecklistItemSchema).default([]),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
   /** Soft delete marker, kept so that deletions can be synced. */

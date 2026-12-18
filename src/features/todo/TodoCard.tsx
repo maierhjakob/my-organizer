@@ -4,6 +4,7 @@ import { isOverdue } from '../../domain/rollover';
 import type { IsoDate, Tag, Todo } from '../../domain/types';
 import { useDateFormat } from '../../hooks/useDateFormat';
 import { TagChip } from '../tags/TagChip';
+import { CardChecklist } from './CardChecklist';
 
 interface Props extends HTMLAttributes<HTMLDivElement> {
   todo: Todo;
@@ -53,28 +54,31 @@ export const TodoCard = forwardRef<HTMLDivElement, Props>(function TodoCard(
         onClick={(e) => e.stopPropagation()}
         onChange={() => onToggleDone?.()}
       />
-      <button type="button" className="todo-card__body" onClick={onOpen}>
-        <span className="todo-card__title">{todo.title}</span>
-        {todo.notes && <span className="todo-card__notes">{todo.notes}</span>}
-        {(todoTags.length > 0 || todo.date) && (
-          <span className="todo-card__meta">
-            {todo.date && (
-              <span
-                className={`todo-card__date${overdue ? ' todo-card__date--overdue' : ''}${todo.date === today ? ' todo-card__date--today' : ''}`}
-              >
-                {overdue
-                  ? t('todo.overdueSince', { date: formatDay(todo.date, 'EEE d.M.') })
-                  : todo.date === today
-                    ? t('board.today')
-                    : formatDay(todo.date, 'EEE d.M.')}
-              </span>
-            )}
-            {todoTags.map((tag) => (
-              <TagChip key={tag.id} tag={tag} size="small" />
-            ))}
-          </span>
-        )}
-      </button>
+      <div className="todo-card__main">
+        <button type="button" className="todo-card__body" onClick={onOpen}>
+          <span className="todo-card__title">{todo.title}</span>
+          {todo.notes && <span className="todo-card__notes">{todo.notes}</span>}
+          {(todoTags.length > 0 || todo.date) && (
+            <span className="todo-card__meta">
+              {todo.date && (
+                <span
+                  className={`todo-card__date${overdue ? ' todo-card__date--overdue' : ''}${todo.date === today ? ' todo-card__date--today' : ''}`}
+                >
+                  {overdue
+                    ? t('todo.overdueSince', { date: formatDay(todo.date, 'EEE d.M.') })
+                    : todo.date === today
+                      ? t('board.today')
+                      : formatDay(todo.date, 'EEE d.M.')}
+                </span>
+              )}
+              {todoTags.map((tag) => (
+                <TagChip key={tag.id} tag={tag} size="small" />
+              ))}
+            </span>
+          )}
+        </button>
+        <CardChecklist todo={todo} readOnly={overlay} />
+      </div>
     </div>
   );
 });

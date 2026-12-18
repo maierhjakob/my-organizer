@@ -134,6 +134,7 @@ export function BoardPage() {
       todos={todosOf(columnId)}
       tags={tags}
       today={today}
+      activeId={activeId}
       className={className}
       onAdd={onAdd}
       onToggleDone={(id) => void toggleDone(id)}
@@ -260,7 +261,7 @@ export function BoardPage() {
         </button>
       </nav>
 
-      <TodoEditModal target={editTarget} onClose={() => setEditTarget(null)} />
+      <TodoEditModal target={editTarget} today={today} onClose={() => setEditTarget(null)} />
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </IonPage>
   );

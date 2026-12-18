@@ -42,4 +42,8 @@ export const MIGRATIONS: readonly string[] = [
   ALTER TABLE todo ADD COLUMN list_id TEXT NOT NULL DEFAULT '';
   CREATE INDEX IF NOT EXISTS idx_todo_list ON todo(list_id);
   `,
+  // v3: checklist items, as JSON on the todo row (like tag_ids).
+  `
+  ALTER TABLE todo ADD COLUMN checklist TEXT NOT NULL DEFAULT '[]';
+  `,
 ];

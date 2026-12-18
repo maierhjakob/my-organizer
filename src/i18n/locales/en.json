@@ -20,7 +20,9 @@
     "headlinePrefix": "My",
     "headlineAccent": "weeks",
     "empty": "Nothing planned",
-    "backlogHint": "Do it some time"
+    "backlogHint": "Do it some time",
+    "showDone": "{{count}} done",
+    "hideDone": "Hide done"
   },
   "todo": {
     "new": "New todo",
@@ -33,7 +35,7 @@
     "done": "Done",
     "markDone": "Mark as done",
     "markOpen": "Mark as open",
-    "quickAddPlaceholder": "New todo for today …",
+    "quickAddPlaceholder": "New todo … e.g. “Call Anna tomorrow #tag”",
     "overdueSince": "since {{date}}",
     "list": "List",
     "titlePlaceholder": "What needs doing?",
@@ -97,5 +99,16 @@
     "system": "System",
     "light": "Light",
     "dark": "Dark"
+  },
+  "quickAdd": {
+    "keepAsText": "Keep “{{text}}” as text"
+  },
+  "checklist": {
+    "title": "Checklist",
+    "item": "Checklist item",
+    "addPlaceholder": "Add item …",
+    "remove": "Remove “{{text}}”",
+    "progress": "Checklist: {{done}} of {{total}} done",
+    "packingList": "Add packing list"
   }
 }

@@ -93,4 +93,17 @@ describe('sync file', () => {
     expect(parseSyncFile(JSON.stringify({ ...withBroken, version: 99 }))).toBeNull();
     expect(parseSyncFile(JSON.stringify({ format: 'other' }))).toBeNull();
   });
+
+  it('reads todos from devices without checklists as having an empty one', () => {
+    const { checklist: _, ...oldTodo } = makeTodo({ id: 'old' });
+    const text = serializeSyncFile({
+      deviceId: 'd1',
+      deviceName: 'Old phone',
+      writtenAt: T1,
+      todos: [oldTodo as never],
+      tags: [],
+      lists: [],
+    });
+    expect(parseSyncFile(text)?.todos[0]?.checklist).toEqual([]);
+  });
 });

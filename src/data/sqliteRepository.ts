@@ -26,6 +26,7 @@ interface TodoRow {
   sort_key: string;
   done: number;
   tag_ids: string;
+  checklist: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -51,6 +52,7 @@ function rowToTodo(row: TodoRow): Todo {
     sortKey: row.sort_key,
     done: row.done === 1,
     tagIds: JSON.parse(row.tag_ids),
+    checklist: JSON.parse(row.checklist),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     deletedAt: row.deleted_at,
@@ -148,11 +150,12 @@ export class SqliteRepository implements OrganizerRepository {
 
   private async writeTodo(todo: Todo, transaction = true) {
     await this.db.run(
-      `INSERT INTO todo (id, list_id, title, notes, date, sort_key, done, tag_ids, created_at, updated_at, deleted_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO todo (id, list_id, title, notes, date, sort_key, done, tag_ids, checklist, created_at, updated_at, deleted_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          list_id = excluded.list_id, title = excluded.title, notes = excluded.notes, date = excluded.date,
          sort_key = excluded.sort_key, done = excluded.done, tag_ids = excluded.tag_ids,
+         checklist = excluded.checklist,
          created_at = excluded.created_at, updated_at = excluded.updated_at,
          deleted_at = excluded.deleted_at;`,
       [
@@ -164,6 +167,7 @@ export class SqliteRepository implements OrganizerRepository {
         todo.sortKey,
         todo.done ? 1 : 0,
         JSON.stringify(todo.tagIds),
+        JSON.stringify(todo.checklist),
         todo.createdAt,
         todo.updatedAt,
         todo.deletedAt,

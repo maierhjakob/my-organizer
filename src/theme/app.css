@@ -268,11 +268,16 @@ em {
 
 /* Quick add: pill field with a round accent button */
 .quick-add {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 280px;
+  max-width: 480px;
+}
+.quick-add__field {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 280px;
-  max-width: 480px;
 }
 .quick-add__input {
   flex: 1;
@@ -319,6 +324,138 @@ em {
 }
 .quick-add__btn:not(:disabled):active {
   transform: scale(0.9);
+}
+
+/* Chips showing what the quick-add text was read as; tap to keep the word as text. */
+.parse-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.parse-chip {
+  --tag-color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px 5px 10px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tag-color) 14%, var(--card));
+  color: var(--text);
+  font: 600 12px var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.parse-chip ion-icon {
+  color: var(--tag-color);
+  font-size: 13px;
+}
+.parse-chip .parse-chip__x {
+  color: var(--text3);
+}
+
+/* Checklist on a card */
+.card-checklist__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 6px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text2);
+  font: 600 11.5px var(--sans);
+  cursor: pointer;
+}
+.card-checklist__toggle:disabled {
+  cursor: inherit;
+}
+.card-checklist__toggle--complete {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.card-checklist__items {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.card-checklist__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text);
+  cursor: pointer;
+}
+.card-checklist__item input,
+.checklist-editor__row input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+.card-checklist__item--done span {
+  color: var(--text3);
+  text-decoration: line-through;
+}
+
+/* Checklist in the todo dialog */
+.checklist-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.checklist-editor__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.checklist-editor__plus {
+  flex: none;
+  width: 16px;
+  color: var(--text3);
+}
+.checklist-editor__text {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  padding: 6px 0;
+  font: 400 14.5px var(--sans);
+  color: var(--text);
+}
+.checklist-editor__text:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+.checklist-editor__template {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text2);
+  font: 600 12.5px var(--sans);
+  cursor: pointer;
+}
+.checklist-editor__template ion-icon {
+  color: var(--accent);
+}
+.checklist-editor__text--done {
+  color: var(--text3);
+  text-decoration: line-through;
 }
 
 /* ---------- Tags ---------- */
@@ -437,6 +574,24 @@ button.tag-chip--selected::before {
   flex: 1;
   min-height: 48px;
 }
+.column__done-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text3);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.column__done-toggle:hover {
+  color: var(--text2);
+}
 .column__empty {
   margin: 6px 0 0;
   padding: 14px;
@@ -531,6 +686,13 @@ button.tag-chip--selected::before {
 .todo-card__check:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+.todo-card__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .todo-card__body {
   all: unset;

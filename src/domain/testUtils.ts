@@ -13,6 +13,7 @@ export function makeTodo(overrides: Partial<Todo> = {}): Todo {
     sortKey: 'a0',
     done: false,
     tagIds: [],
+    checklist: [],
     createdAt: '2026-12-01T00:00:00.000Z',
     updatedAt: '2026-12-01T00:00:00.000Z',
     deletedAt: null,

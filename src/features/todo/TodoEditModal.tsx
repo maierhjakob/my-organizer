@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet } from '../../components/Sheet';
-import type { IsoDate } from '../../domain/types';
+import type { ChecklistItem, IsoDate } from '../../domain/types';
 import { useOrganizer } from '../../store/StoreContext';
 import { useSortedLists } from '../lists/useSortedLists';
 import { TagChip } from '../tags/TagChip';
 import { useSortedTags } from '../tags/useSortedTags';
+import { ChecklistEditor } from './ChecklistEditor';
+import { QuickParseChips } from './QuickParseChips';
+import { useQuickParse } from './useQuickParse';
 
 export type EditTarget =
   | { mode: 'create'; date: IsoDate | null; listId: string; tagIds: string[] }
@@ -13,6 +16,8 @@ export type EditTarget =
 
 interface Props {
   target: EditTarget | null;
+  /** For reading dates like "morgen" out of the title of a new todo. */
+  today: IsoDate;
   onClose: () => void;
 }
 
@@ -22,10 +27,11 @@ interface Draft {
   notes: string;
   date: IsoDate | null;
   tagIds: string[];
+  checklist: ChecklistItem[];
   done: boolean;
 }
 
-export function TodoEditModal({ target, onClose }: Props) {
+export function TodoEditModal({ target, today, onClose }: Props) {
   const { t } = useTranslation();
   const tags = useSortedTags();
   const lists = useSortedLists();
@@ -46,6 +52,7 @@ export function TodoEditModal({ target, onClose }: Props) {
         notes: '',
         date: target.date,
         tagIds: target.tagIds,
+        checklist: [],
         done: false,
       });
     } else {
@@ -63,12 +70,23 @@ export function TodoEditModal({ target, onClose }: Props) {
         : [...draft.tagIds, id],
     });
 
-  const canSave = !!draft?.title.trim();
+  // New todos: date, #tags and @list typed into the title override the fields below.
+  // Existing todos are saved as typed, so editing a title never changes anything else.
+  const isCreate = target?.mode === 'create';
+  const { result: parsed, dismiss } = useQuickParse(isCreate ? (draft?.title ?? '') : '', today);
+  const canSave = isCreate ? !!parsed.title : !!draft?.title.trim();
 
   const save = async () => {
     if (!target || !draft || !canSave) return;
-    if (target.mode === 'create') await addTodo(draft);
-    else await updateTodo(target.id, draft);
+    if (target.mode === 'create') {
+      await addTodo({
+        ...draft,
+        title: parsed.title,
+        listId: parsed.listId ?? draft.listId,
+        date: parsed.date === undefined ? draft.date : parsed.date,
+        tagIds: [...new Set([...draft.tagIds, ...parsed.tagIds])],
+      });
+    } else await updateTodo(target.id, draft);
     onClose();
   };
 
@@ -121,6 +139,7 @@ export function TodoEditModal({ target, onClose }: Props) {
               placeholder={t('todo.titlePlaceholder')}
               onChange={(e) => patch({ title: e.target.value })}
             />
+            {isCreate && <QuickParseChips tokens={parsed.tokens} onDismiss={dismiss} />}
           </label>
 
           <label className="form__field">
@@ -133,6 +152,14 @@ export function TodoEditModal({ target, onClose }: Props) {
               onChange={(e) => patch({ notes: e.target.value })}
             />
           </label>
+
+          <div className="form__field">
+            <span className="form__label">{t('checklist.title')}</span>
+            <ChecklistEditor
+              items={draft.checklist}
+              onChange={(checklist) => patch({ checklist })}
+            />
+          </div>
 
           <div className="form__field">
             <span className="form__label">{t('todo.date')}</span>

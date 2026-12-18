@@ -62,6 +62,7 @@ describe('organizer store', () => {
       sortKey: 'a0',
       done: false,
       tagIds,
+      checklist: [],
       createdAt: '2026-12-01T00:00:00.000Z',
       updatedAt: '2026-12-01T00:00:00.000Z',
       deletedAt: null,
@@ -217,6 +218,29 @@ describe('organizer store', () => {
     expect(t?.done).toBe(true);
     expect(t?.title).toBe('A2');
     expect(t?.tagIds).toEqual(['tag-b']);
+  });
+
+  it('keeps a checklist, trimming items and dropping empty ones', async () => {
+    const a = await ctx.s().addTodo({
+      listId: WORK,
+      title: 'Einkaufen',
+      checklist: [
+        { id: 'i1', text: ' Milch ', done: false },
+        { id: 'i2', text: '   ', done: false },
+        { id: 'i3', text: 'Brot', done: false },
+      ],
+    });
+    expect(ctx.s().todos[a.id]?.checklist.map((i) => i.text)).toEqual(['Milch', 'Brot']);
+
+    await ctx.s().toggleChecklistItem(a.id, 'i3');
+    expect(ctx.s().todos[a.id]?.checklist).toEqual([
+      { id: 'i1', text: 'Milch', done: false },
+      { id: 'i3', text: 'Brot', done: true },
+    ]);
+    expect(ctx.repo.todos.get(a.id)?.checklist[1]?.done).toBe(true);
+
+    await ctx.s().updateTodo(a.id, { checklist: [{ id: 'i4', text: 'Käse', done: false }] });
+    expect(ctx.s().todos[a.id]?.checklist.map((i) => i.text)).toEqual(['Käse']);
   });
 
   it('adds, renames and deletes tags', async () => {

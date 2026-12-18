@@ -5,7 +5,7 @@ import { columnTodos, keyForDate } from '../domain/board';
 import { LEGACY_COLOR_MAP } from '../domain/colors';
 import { compareBySortKey, keyAfterAll, keyBetween } from '../domain/ordering';
 import { effectiveDate, isOverdue } from '../domain/rollover';
-import type { IsoDate, Tag, Todo, TodoList } from '../domain/types';
+import type { ChecklistItem, IsoDate, Tag, Todo, TodoList } from '../domain/types';
 import { sameWeekdayIn, todayIso, weekStartOf } from '../domain/week';
 import { newerOf } from '../sync/merge';
 import type { SyncState } from '../sync/syncFormat';
@@ -32,16 +32,22 @@ const FALLBACK_LIST_ID = 'list-privat';
  */
 export const SEED_TIMESTAMP = '1970-01-01T00:00:00.000Z';
 
+/** Trims item texts and drops empty items. */
+function cleanChecklist(items: ChecklistItem[]): ChecklistItem[] {
+  return items.map((item) => ({ ...item, text: item.text.trim() })).filter((item) => item.text);
+}
+
 export interface NewTodoInput {
   listId: string;
   title: string;
   date?: IsoDate | null;
   notes?: string;
   tagIds?: string[];
+  checklist?: ChecklistItem[];
 }
 
 export type TodoPatch = Partial<
-  Pick<Todo, 'title' | 'notes' | 'date' | 'done' | 'tagIds' | 'listId'>
+  Pick<Todo, 'title' | 'notes' | 'date' | 'done' | 'tagIds' | 'listId' | 'checklist'>
 >;
 
 export type NamedPatch = Partial<Pick<Tag, 'name' | 'color'>>;
@@ -67,6 +73,8 @@ export interface OrganizerState {
   addTodo(input: NewTodoInput): Promise<Todo>;
   updateTodo(id: string, patch: TodoPatch): Promise<void>;
   toggleDone(id: string): Promise<void>;
+  /** Ticks or unticks one checklist item of a todo. */
+  toggleChecklistItem(todoId: string, itemId: string): Promise<void>;
   deleteTodo(id: string): Promise<void>;
   moveTodo(id: string, target: MoveTarget): Promise<void>;
   addTag(name: string, color: string): Promise<Tag>;
@@ -258,6 +266,7 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
           sortKey: keyByDate(input.listId, date),
           done: false,
           tagIds: input.tagIds ?? [],
+          checklist: cleanChecklist(input.checklist ?? []),
           createdAt: now,
           updatedAt: now,
           deletedAt: null,
@@ -274,11 +283,20 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
           if (!next.title) throw new Error('Title must not be empty');
         }
         if (patch.listId !== undefined) requireList(patch.listId);
+        if (patch.checklist !== undefined) next.checklist = cleanChecklist(patch.checklist);
         // A changed date or list re-sorts the todo by date.
         if (next.date !== todo.date || next.listId !== todo.listId) {
           next.sortKey = keyByDate(next.listId, next.date, id);
         }
         await saveTodo(next);
+      },
+
+      async toggleChecklistItem(todoId, itemId) {
+        const todo = requireTodo(todoId);
+        const checklist = todo.checklist.map((item) =>
+          item.id === itemId ? { ...item, done: !item.done } : item,
+        );
+        await saveTodo({ ...todo, checklist, updatedAt: stamp() });
       },
 
       async toggleDone(id) {
