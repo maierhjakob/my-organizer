@@ -59,6 +59,10 @@ describe('parseDeepLink', () => {
     });
     expect(parseDeepLink('myorganizer://new')).toEqual({ kind: 'new', listId: null });
     expect(parseDeepLink('myorganizer://todo/abc-123')).toEqual({ kind: 'todo', id: 'abc-123' });
+    expect(parseDeepLink('myorganizer://list/list-privat')).toEqual({
+      kind: 'list',
+      id: 'list-privat',
+    });
     expect(parseDeepLink('https://example.com')).toBeNull();
     expect(parseDeepLink('myorganizer://todo/')).toBeNull();
   });

@@ -79,6 +79,9 @@ export function BoardPage() {
         const listId = link.listId && link.listId in currentLists ? link.listId : activeListId;
         selectList(listId);
         setEditTarget({ mode: 'create', date: todayIso(), listId, tagIds: [] });
+      } else if (link.kind === 'list') {
+        // Widget "open app" button: show the list the widget displays.
+        if (link.id in currentLists) selectList(link.id);
       } else {
         const todo = current[link.id];
         if (!todo) return;

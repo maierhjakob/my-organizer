@@ -69,7 +69,10 @@ export function buildWidgetSnapshot(
 }
 
 /** Parses deep links from the widget: myorganizer://new?list=… and myorganizer://todo/<id>. */
-export type DeepLink = { kind: 'new'; listId: string | null } | { kind: 'todo'; id: string };
+export type DeepLink =
+  | { kind: 'new'; listId: string | null }
+  | { kind: 'todo'; id: string }
+  | { kind: 'list'; id: string };
 
 export function parseDeepLink(url: string): DeepLink | null {
   const match = /^myorganizer:\/\/([^/?#]+)(?:\/([^?#]*))?(?:\?([^#]*))?/.exec(url);
@@ -79,5 +82,6 @@ export function parseDeepLink(url: string): DeepLink | null {
     return { kind: 'new', listId: new URLSearchParams(query ?? '').get('list') };
   }
   if (host === 'todo' && path) return { kind: 'todo', id: decodeURIComponent(path) };
+  if (host === 'list' && path) return { kind: 'list', id: decodeURIComponent(path) };
   return null;
 }

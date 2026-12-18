@@ -5,5 +5,6 @@
     <string name="widget_open_app">Öffne die App, um zu starten</string>
     <string name="widget_switch_list">Liste wechseln</string>
     <string name="widget_add">Neues Todo</string>
+    <string name="widget_open">App öffnen</string>
     <string name="widget_mark_done">Als erledigt markieren</string>
 </resources>

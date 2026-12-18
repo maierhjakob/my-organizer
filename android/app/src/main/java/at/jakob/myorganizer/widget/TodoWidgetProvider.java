@@ -113,6 +113,7 @@ public class TodoWidgetProvider extends AppWidgetProvider {
             PendingIntent open = openApp(context, "myorganizer://home");
             views.setOnClickPendingIntent(R.id.widget_root, open);
             views.setOnClickPendingIntent(R.id.widget_add, open);
+            views.setOnClickPendingIntent(R.id.widget_open, open);
             manager.updateAppWidget(widgetId, views);
             return;
         }
@@ -135,6 +136,7 @@ public class TodoWidgetProvider extends AppWidgetProvider {
         views.setViewVisibility(R.id.widget_list_switch, lists.length() > 1 ? View.VISIBLE : View.GONE);
         views.setOnClickPendingIntent(R.id.widget_list_toggle, nextList(context, widgetId));
         views.setOnClickPendingIntent(R.id.widget_add, openApp(context, "myorganizer://new?list=" + Uri.encode(listId)));
+        views.setOnClickPendingIntent(R.id.widget_open, openApp(context, "myorganizer://list/" + Uri.encode(listId)));
 
         List<JSONObject> items = itemsFor(snapshot, listId, today, weekEnd, WidgetStore.pendingDone(context));
         DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEE d.M.", locale);
