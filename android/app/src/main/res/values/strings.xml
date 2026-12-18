@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MyOrganizer</string>
+    <string name="title_activity_main">MyOrganizer</string>
+    <string name="package_name">at.jakob.myorganizer</string>
+    <string name="custom_url_scheme">at.jakob.myorganizer</string>
+</resources>

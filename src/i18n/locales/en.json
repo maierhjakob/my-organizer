@@ -1,0 +1,101 @@
+{
+  "app": {
+    "title": "MyOrganizer"
+  },
+  "common": {
+    "add": "Add",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "done": "Done",
+    "close": "Close"
+  },
+  "board": {
+    "backlog": "No date",
+    "week": "Week {{number}}",
+    "thisWeek": "This week",
+    "today": "Today",
+    "previous": "Previous week",
+    "next": "Next week",
+    "headlinePrefix": "My",
+    "headlineAccent": "weeks",
+    "empty": "Nothing planned",
+    "backlogHint": "Do it some time"
+  },
+  "todo": {
+    "new": "New todo",
+    "edit": "Edit todo",
+    "title": "Title",
+    "notes": "Notes",
+    "date": "Date",
+    "noDate": "No date",
+    "tags": "Tags",
+    "done": "Done",
+    "markDone": "Mark as done",
+    "markOpen": "Mark as open",
+    "quickAddPlaceholder": "New todo for today …",
+    "overdueSince": "since {{date}}",
+    "list": "List",
+    "titlePlaceholder": "What needs doing?",
+    "notesPlaceholder": "Details, links …"
+  },
+  "tags": {
+    "all": "All",
+    "filter": "Filter by tags",
+    "newPlaceholder": "New tag …",
+    "confirmDelete": "Delete tag “{{name}}”?",
+    "title": "Tags",
+    "hint": "Optional labels inside a list, e.g. “urgent”."
+  },
+  "error": {
+    "storage": "Could not open storage: {{message}}"
+  },
+  "lists": {
+    "title": "Lists",
+    "switch": "Switch list",
+    "hint": "Separate areas – every todo belongs to exactly one list.",
+    "newPlaceholder": "New list …",
+    "confirmDelete": "Delete list “{{name}}” with all {{count}} todos?"
+  },
+  "settings": {
+    "title": "Settings",
+    "name": "Name"
+  },
+  "widget": {
+    "week": "Week {n}",
+    "overdueSince": "since {date}",
+    "empty": "All done for this week",
+    "more": "+{n} more",
+    "noLists": "Open the app to get started"
+  },
+  "sync": {
+    "title": "Sync",
+    "hint": "Via a hidden app folder in your Google Drive – only this app can see it. Each device stores one file there; the newest change wins.",
+    "connect": "Connect Google Drive",
+    "reconnect": "Sign in again",
+    "syncNow": "Sync now",
+    "disconnect": "Disconnect",
+    "confirmDisconnect": "Stop syncing on this device? Your todos stay here and in Google Drive.",
+    "devices_one": "{{count}} device",
+    "devices_other": "{{count}} devices",
+    "status": {
+      "off": "Not connected",
+      "connected": "Connected",
+      "syncing": "Syncing …",
+      "idle": "Synced at {{time}}",
+      "needsAuth": "Sign-in expired",
+      "error": "Error: {{message}}"
+    },
+    "unavailable": {
+      "platform": "Not available on this device yet.",
+      "notConfigured": "No Google client ID configured (VITE_GOOGLE_CLIENT_ID)."
+    },
+    "setupError": "Google rejected the sign-in: there is no OAuth client for this app in the Google Cloud project yet (Android: package name + SHA-1 of the signing key). See README → Google Drive sync."
+  },
+  "theme": {
+    "title": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  }
+}

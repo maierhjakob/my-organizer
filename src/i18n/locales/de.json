@@ -1,0 +1,101 @@
+{
+  "app": {
+    "title": "MyOrganizer"
+  },
+  "common": {
+    "add": "Hinzufügen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "done": "Fertig",
+    "close": "Schließen"
+  },
+  "board": {
+    "backlog": "Ohne Datum",
+    "week": "KW {{number}}",
+    "thisWeek": "Diese Woche",
+    "today": "Heute",
+    "previous": "Vorherige Woche",
+    "next": "Nächste Woche",
+    "headlinePrefix": "Meine",
+    "headlineAccent": "Wochen",
+    "empty": "Nichts geplant",
+    "backlogHint": "Irgendwann erledigen"
+  },
+  "todo": {
+    "new": "Neues Todo",
+    "edit": "Todo bearbeiten",
+    "title": "Titel",
+    "notes": "Notizen",
+    "date": "Datum",
+    "noDate": "Kein Datum",
+    "tags": "Tags",
+    "done": "Erledigt",
+    "markDone": "Als erledigt markieren",
+    "markOpen": "Als offen markieren",
+    "quickAddPlaceholder": "Neues Todo für heute …",
+    "overdueSince": "seit {{date}}",
+    "list": "Liste",
+    "titlePlaceholder": "Was steht an?",
+    "notesPlaceholder": "Details, Links …"
+  },
+  "tags": {
+    "all": "Alle",
+    "filter": "Nach Tags filtern",
+    "newPlaceholder": "Neuer Tag …",
+    "confirmDelete": "Tag „{{name}}“ löschen?",
+    "title": "Tags",
+    "hint": "Optionale Labels innerhalb einer Liste, z. B. „dringend“."
+  },
+  "error": {
+    "storage": "Speicher konnte nicht geöffnet werden: {{message}}"
+  },
+  "lists": {
+    "title": "Listen",
+    "switch": "Liste wechseln",
+    "hint": "Getrennte Bereiche – jedes Todo gehört zu genau einer Liste.",
+    "newPlaceholder": "Neue Liste …",
+    "confirmDelete": "Liste „{{name}}“ mit allen {{count}} Todos löschen?"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "name": "Name"
+  },
+  "widget": {
+    "week": "KW {n}",
+    "overdueSince": "seit {date}",
+    "empty": "Alles erledigt für diese Woche",
+    "more": "+{n} weitere",
+    "noLists": "Öffne die App, um zu starten"
+  },
+  "sync": {
+    "title": "Synchronisierung",
+    "hint": "Über einen versteckten App-Ordner in deinem Google Drive – nur diese App sieht ihn. Jedes Gerät legt dort eine Datei ab; die neueste Änderung gewinnt.",
+    "connect": "Mit Google Drive verbinden",
+    "reconnect": "Erneut anmelden",
+    "syncNow": "Jetzt synchronisieren",
+    "disconnect": "Trennen",
+    "confirmDisconnect": "Synchronisierung auf diesem Gerät beenden? Deine Todos bleiben hier und im Google Drive erhalten.",
+    "devices_one": "{{count}} Gerät",
+    "devices_other": "{{count}} Geräte",
+    "status": {
+      "off": "Nicht verbunden",
+      "connected": "Verbunden",
+      "syncing": "Synchronisiert …",
+      "idle": "Synchronisiert um {{time}}",
+      "needsAuth": "Anmeldung abgelaufen",
+      "error": "Fehler: {{message}}"
+    },
+    "unavailable": {
+      "platform": "Auf diesem Gerät noch nicht verfügbar.",
+      "notConfigured": "Keine Google Client-ID konfiguriert (VITE_GOOGLE_CLIENT_ID)."
+    },
+    "setupError": "Google lehnt die Anmeldung ab: Für diese App ist im Google-Cloud-Projekt noch kein OAuth-Client eingerichtet (Android: Paketname + SHA-1 des Signaturschlüssels). Siehe README → Google Drive sync."
+  },
+  "theme": {
+    "title": "Darstellung",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  }
+}

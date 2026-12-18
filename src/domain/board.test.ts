@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { buildBoard, keyForDate } from './board';
+import { compareKeys } from './ordering';
+import { makeTodo } from './testUtils';
+
+const today = '2026-12-18'; // Friday, week starting 2026-12-14
+const THIS_WEEK = '2026-12-14';
+const NEXT_WEEK = '2026-12-21';
+
+describe('buildBoard', () => {
+  it('groups by week (with rollover) and sorts by sort key', () => {
+    const late = makeTodo({ date: '2026-12-15', done: true, sortKey: 'a2' });
+    const early = makeTodo({ date: today, sortKey: 'a1' });
+    const future = makeTodo({ date: '2026-12-24' });
+    const backlog = makeTodo({ date: null });
+
+    const board = buildBoard([late, early, future, backlog], today);
+    expect(board.byWeek.get(THIS_WEEK)?.map((t) => t.id)).toEqual([early.id, late.id]);
+    expect(board.byWeek.get(NEXT_WEEK)?.map((t) => t.id)).toEqual([future.id]);
+    expect(board.backlog.map((t) => t.id)).toEqual([backlog.id]);
+  });
+
+  it('pins overdue todos to the top of the current week, oldest first', () => {
+    const normal = makeTodo({ date: today, sortKey: 'a0' });
+    const older = makeTodo({ date: '2026-12-01', sortKey: 'a9' });
+    const old = makeTodo({ date: '2026-12-10', sortKey: 'a5' });
+    const board = buildBoard([normal, old, older], today);
+    expect(board.byWeek.get(THIS_WEEK)?.map((t) => t.id)).toEqual([older.id, old.id, normal.id]);
+    expect(board.byWeek.has('2026-11-30')).toBe(false);
+  });
+
+  it('shows only the selected list', () => {
+    const a = makeTodo({ listId: 'list-a' });
+    const b = makeTodo({ listId: 'list-b' });
+    expect(buildBoard([a, b], today, { listId: 'list-b' }).backlog.map((t) => t.id)).toEqual([
+      b.id,
+    ]);
+  });
+
+  it('skips deleted todos', () => {
+    const board = buildBoard([makeTodo({ deletedAt: '2026-12-17T00:00:00.000Z' })], today);
+    expect(board.backlog).toHaveLength(0);
+  });
+
+  it('filters by tag (any of the selected tags)', () => {
+    const work = makeTodo({ tagIds: ['arbeit'] });
+    const priv = makeTodo({ tagIds: ['privat'] });
+    const none = makeTodo();
+    const board = buildBoard([work, priv, none], today, { tagIds: ['arbeit'] });
+    expect(board.backlog.map((t) => t.id)).toEqual([work.id]);
+  });
+});
+
+describe('keyForDate', () => {
+  const mon = makeTodo({ date: '2026-12-21', sortKey: 'a0' });
+  const wed = makeTodo({ date: '2026-12-23', sortKey: 'a1' });
+  const fri = makeTodo({ date: '2026-12-25', sortKey: 'a2' });
+  const todos = [mon, wed, fri];
+
+  it('inserts between earlier and later dates', () => {
+    const key = keyForDate(todos, today, 'list-a', '2026-12-24');
+    expect(compareKeys(key, wed.sortKey)).toBeGreaterThan(0);
+    expect(compareKeys(key, fri.sortKey)).toBeLessThan(0);
+  });
+
+  it('puts same-day todos after the existing ones of that day', () => {
+    const key = keyForDate(todos, today, 'list-a', '2026-12-23');
+    expect(compareKeys(key, wed.sortKey)).toBeGreaterThan(0);
+    expect(compareKeys(key, fri.sortKey)).toBeLessThan(0);
+  });
+
+  it('goes first or last at the edges', () => {
+    expect(
+      compareKeys(keyForDate(todos, today, 'list-a', '2026-12-21'), mon.sortKey),
+    ).toBeGreaterThan(0);
+    expect(
+      compareKeys(keyForDate(todos, today, 'list-a', '2026-12-27'), fri.sortKey),
+    ).toBeGreaterThan(0);
+    const sunday = makeTodo({ date: '2026-12-27', sortKey: 'a3' });
+    const first = keyForDate([sunday], today, 'list-a', '2026-12-22');
+    expect(compareKeys(first, sunday.sortKey)).toBeLessThan(0);
+  });
+});

@@ -1,0 +1,46 @@
+import { z } from 'zod';
+
+/** Calendar day without time, e.g. "2026-12-21". */
+export const IsoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export type IsoDate = z.infer<typeof IsoDateSchema>;
+
+/** ISO-8601 timestamp, e.g. "2026-12-18T09:30:00.000Z". */
+const TimestampSchema = z.string().min(1);
+
+/** Shared shape of tags and lists: a named, coloured, sortable record. */
+const NamedItemSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  color: z.string().min(1),
+  sortKey: z.string().min(1),
+  updatedAt: TimestampSchema,
+  /** Soft delete marker, kept so that deletions can be synced. */
+  deletedAt: TimestampSchema.nullable(),
+});
+
+/** Optional label inside a list (e.g. "dringend"); a todo can have several. */
+export const TagSchema = NamedItemSchema;
+export type Tag = z.infer<typeof TagSchema>;
+
+/** Strictly separated area (e.g. "Arbeit", "Privat"); every todo belongs to exactly one. */
+export const TodoListSchema = NamedItemSchema;
+export type TodoList = z.infer<typeof TodoListSchema>;
+
+export const TodoSchema = z.object({
+  id: z.string().min(1),
+  /** The list the todo belongs to. Empty only for data from before lists existed. */
+  listId: z.string(),
+  title: z.string().min(1),
+  notes: z.string(),
+  /** Planned day, or null for the backlog. */
+  date: IsoDateSchema.nullable(),
+  /** Fractional index; order within a day column (compare as plain strings). */
+  sortKey: z.string().min(1),
+  done: z.boolean(),
+  tagIds: z.array(z.string()),
+  createdAt: TimestampSchema,
+  updatedAt: TimestampSchema,
+  /** Soft delete marker, kept so that deletions can be synced. */
+  deletedAt: TimestampSchema.nullable(),
+});
+export type Todo = z.infer<typeof TodoSchema>;

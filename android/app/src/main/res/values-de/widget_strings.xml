@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Diese Woche</string>
+    <string name="widget_description">Offene Todos dieser Woche – direkt am Startbildschirm abhaken.</string>
+    <string name="widget_open_app">Öffne die App, um zu starten</string>
+    <string name="widget_switch_list">Liste wechseln</string>
+    <string name="widget_add">Neues Todo</string>
+    <string name="widget_mark_done">Als erledigt markieren</string>
+</resources>

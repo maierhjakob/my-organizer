@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">This week</string>
+    <string name="widget_description">Open todos of this week – tick them off right on the home screen.</string>
+    <string name="widget_open_app">Open the app to get started</string>
+    <string name="widget_switch_list">Switch list</string>
+    <string name="widget_add">New todo</string>
+    <string name="widget_mark_done">Mark as done</string>
+</resources>

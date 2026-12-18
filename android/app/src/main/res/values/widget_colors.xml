@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget, matching the app's design (src/theme/app.css). -->
+<resources>
+    <color name="widget_bg">#FCF9F6</color>
+    <color name="widget_card">#FFFFFF</color>
+    <color name="widget_text">#1D2440</color>
+    <color name="widget_muted">#59607A</color>
+    <color name="widget_ring">#661D2440</color>
+    <color name="widget_line">#1F1D2440</color>
+    <color name="widget_danger">#B5553C</color>
+</resources>

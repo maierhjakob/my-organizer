@@ -1,0 +1,10 @@
+node_modules
+dist
+public/assets/sql-wasm.wasm
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Local env (Google OAuth client id etc.)
+.env.local
+.env.*.local
