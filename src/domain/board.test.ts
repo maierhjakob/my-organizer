@@ -29,6 +29,35 @@ describe('buildBoard', () => {
     expect(board.byWeek.has('2026-11-30')).toBe(false);
   });
 
+  it('moves done todos below the open ones, keeping their order', () => {
+    const doneEarly = makeTodo({ date: '2026-12-15', done: true, sortKey: 'a0' });
+    const open1 = makeTodo({ date: '2026-12-16', sortKey: 'a1' });
+    const doneLate = makeTodo({ date: '2026-12-17', done: true, sortKey: 'a2' });
+    const open2 = makeTodo({ date: '2026-12-19', sortKey: 'a3' });
+    const overdue = makeTodo({ date: '2026-12-10', sortKey: 'a4' });
+    const ids = (todos: ReturnType<typeof makeTodo>[]) =>
+      buildBoard(todos, today)
+        .byWeek.get(THIS_WEEK)
+        ?.map((t) => t.id);
+    expect(ids([open2, doneLate, open1, doneEarly, overdue])).toEqual([
+      overdue.id,
+      open1.id,
+      open2.id,
+      doneEarly.id,
+      doneLate.id,
+    ]);
+    // Unticked again: back at its old place.
+    expect(ids([open2, { ...doneLate, done: false }, open1])).toEqual([
+      open1.id,
+      doneLate.id,
+      open2.id,
+    ]);
+    // Also in the backlog.
+    const b1 = makeTodo({ date: null, done: true, sortKey: 'a0' });
+    const b2 = makeTodo({ date: null, sortKey: 'a1' });
+    expect(buildBoard([b1, b2], today).backlog.map((t) => t.id)).toEqual([b2.id, b1.id]);
+  });
+
   it('shows only the selected list', () => {
     const a = makeTodo({ listId: 'list-a' });
     const b = makeTodo({ listId: 'list-b' });
@@ -67,6 +96,13 @@ describe('keyForDate', () => {
     const key = keyForDate(todos, today, 'list-a', '2026-12-23');
     expect(compareKeys(key, wed.sortKey)).toBeGreaterThan(0);
     expect(compareKeys(key, fri.sortKey)).toBeLessThan(0);
+  });
+
+  it('ignores done todos at the bottom', () => {
+    const done = makeTodo({ date: '2026-12-22', done: true, sortKey: 'a9' });
+    const key = keyForDate([mon, wed, fri, done], today, 'list-a', '2026-12-26');
+    expect(compareKeys(key, fri.sortKey)).toBeGreaterThan(0);
+    expect(compareKeys(key, done.sortKey)).toBeLessThan(0);
   });
 
   it('goes first or last at the edges', () => {

@@ -17,11 +17,13 @@ export function weekOfTodo(todo: Todo, today: IsoDate): IsoDate | null {
 
 /**
  * Display order inside a column: overdue todos first (by their original date), then the
- * rest by sort key. Sort keys are created in date order, so this is "by date" until the
- * user reorders by dragging.
+ * open ones by sort key, done todos last (also by sort key). Sort keys are created in date
+ * order, so this is "by date" until the user reorders by dragging. Unticking a todo puts it
+ * back at its old place, because its sort key never changes.
  */
 export function compareInColumn(today: IsoDate) {
   return (a: Todo, b: Todo): number => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
     const overdueA = isOverdue(a, today);
     const overdueB = isOverdue(b, today);
     if (overdueA && overdueB) {
@@ -77,7 +79,8 @@ export function columnTodos(
 /**
  * Sort key that places a todo with `date` by date inside its column: before the first
  * (non-overdue) todo with a later date, otherwise at the end. Backlog: at the end.
- * Overdue todos are pinned to the top anyway, so they are ignored here.
+ * Overdue todos are pinned to the top and done todos sit at the bottom anyway, so both
+ * are ignored here.
  */
 export function keyForDate(
   todos: Iterable<Todo>,
@@ -90,7 +93,7 @@ export function keyForDate(
   const displayDay = date === null ? null : (effectiveDate(probe, today) as IsoDate);
   const week = displayDay === null ? null : weekStartOf(displayDay);
   const column = columnTodos(todos, today, listId, week).filter(
-    (t) => t.id !== excludeId && !isOverdue(t, today),
+    (t) => t.id !== excludeId && !t.done && !isOverdue(t, today),
   );
   if (date === null) return keyAfterAll(column.map((t) => t.sortKey));
   const nextIndex = column.findIndex((t) => t.date !== null && t.date > date);
