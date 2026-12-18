@@ -8,3 +8,6 @@ public/assets/sql-wasm.wasm
 # Local env (Google OAuth client id etc.)
 .env.local
 .env.*.local
+
+# A global "tags" rule (ctags) would hide this source folder.
+!/src/features/tags/
