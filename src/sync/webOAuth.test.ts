@@ -28,6 +28,10 @@ describe('web OAuth redirect', () => {
     expect(
       parseAuthRedirect('#state=s1&access_token=abc&token_type=Bearer&expires_in=3599', 's1', NOW),
     ).toEqual({ kind: 'token', token: { token: 'abc', expiresAt: NOW + 3_599_000 } });
+    expect(parseAuthRedirect('#state=s1&access_token=abc&scope=x%20y', 's1', NOW)).toMatchObject({
+      kind: 'token',
+      token: { scope: 'x y' },
+    });
   });
 
   it('reports errors and foreign or missing state', () => {
@@ -55,6 +59,12 @@ describe('web OAuth redirect', () => {
     });
     expect(validToken(stored(NOW + 30_000), NOW)).toBeNull();
     expect(validToken(null, NOW)).toBeNull();
+    // Tokens without a required scope (e.g. from before shared lists) need a new sign-in.
+    const scoped = (scope?: string) =>
+      JSON.stringify({ token: 't', expiresAt: NOW + 120_000, scope });
+    expect(validToken(scoped('a b'), NOW, ['a', 'b'])).not.toBeNull();
+    expect(validToken(scoped('a'), NOW, ['a', 'b'])).toBeNull();
+    expect(validToken(scoped(undefined), NOW, ['a'])).toBeNull();
     expect(validToken('garbage', NOW)).toBeNull();
   });
 });

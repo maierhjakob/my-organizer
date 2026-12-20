@@ -121,5 +121,37 @@
     "edit": "Edit “{{name}}”",
     "confirmDelete": "Delete the template “{{name}}”?",
     "delete": "Delete template"
+  },
+  "sharing": {
+    "title": "Shared lists",
+    "hint": "Share a list with someone: it is synced through a folder in your Google Drive that only they and you can open. Everything else stays private.",
+    "connectFirst": "Connect Google Drive above to share lists.",
+    "notShared": "Private",
+    "sharedByMe": "Shared by you",
+    "sharedBy": "Shared by {{name}}",
+    "share": "Share",
+    "inviteMore": "Invite someone",
+    "copyLink": "Copy invite link",
+    "copied": "Invite link copied.",
+    "stop": "Stop sharing",
+    "leave": "Leave",
+    "invite": "Invite",
+    "emailPlaceholder": "Their Google email address",
+    "invited": "Invited {{email}}. Google sends them an email with the link.",
+    "inviteMessage": "I shared my list “{{name}}” in MyOrganizer with you. Open this link and sign in with this Google account to join: {{link}}",
+    "joinLabel": "Join a shared list",
+    "joinPlaceholder": "Invite link",
+    "join": "Join",
+    "signInAndJoin": "Sign in & join",
+    "banner": "A list was shared with you.",
+    "lostAccess": "No access to this shared list any more.",
+    "confirmStop": "Stop sharing “{{name}}”? You keep the list as a private one; the others keep their copy but no longer get your changes.",
+    "confirmLeave": "Leave “{{name}}”? It is removed from your devices and stays for the others.",
+    "confirmDeleteShared": "Delete the shared list “{{name}}” with all {{count}} todos – for everyone it is shared with?",
+    "error": {
+      "noAccess": "No access: the list was not shared with this Google account. Ask for an invite to the account you are signed in with.",
+      "notShared": "That is not a MyOrganizer invite link.",
+      "signIn": "Please sign in to Google again (Settings → Sync)."
+    }
   }
 }

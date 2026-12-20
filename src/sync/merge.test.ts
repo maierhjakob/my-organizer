@@ -5,7 +5,7 @@ import { parseSyncFile, serializeSyncFile } from './syncFormat';
 
 const T1 = '2026-12-18T10:00:00.000Z';
 const T2 = '2026-12-18T11:00:00.000Z';
-const empty = { tags: [], lists: [], templates: [] };
+const empty = { tags: [], lists: [], templates: [], shares: [] };
 
 describe('newerOf', () => {
   it('picks the later change', () => {
@@ -85,6 +85,7 @@ describe('sync file', () => {
       tags: [],
       lists: [],
       templates: [],
+      shares: [],
     });
     const withBroken = JSON.parse(text);
     withBroken.todos.push({ id: 'broken' });
@@ -112,6 +113,7 @@ describe('sync file', () => {
       tags: [],
       lists: [],
       templates: [template],
+      shares: [],
     });
     expect(parseSyncFile(text)?.templates).toEqual([template]);
     const { templates: _, ...old } = JSON.parse(text);
@@ -135,6 +137,7 @@ describe('sync file', () => {
       tags: [],
       lists: [],
       templates: [],
+      shares: [],
     });
     expect(parseSyncFile(text)?.todos[0]?.checklist).toEqual([]);
   });

@@ -57,4 +57,15 @@ export const MIGRATIONS: readonly string[] = [
     deleted_at  TEXT
   );
   `,
+  // v5: shared lists (one row per shared Drive folder this account takes part in).
+  `
+  CREATE TABLE IF NOT EXISTS share (
+    id          TEXT PRIMARY KEY NOT NULL,
+    list_id     TEXT NOT NULL,
+    role        TEXT NOT NULL,
+    owner_name  TEXT,
+    updated_at  TEXT NOT NULL,
+    deleted_at  TEXT
+  );
+  `,
 ];

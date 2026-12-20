@@ -27,6 +27,8 @@ export interface SyncContext {
   deviceId: string;
   deviceName: string;
   now: () => Date;
+  /** The part of the local data this folder carries (default: everything). */
+  select?: (state: SyncState) => SyncState;
 }
 
 export interface SyncResult {
@@ -46,6 +48,7 @@ function canonical(state: SyncState): string {
     byId(state.tags),
     byId(state.lists),
     byId(state.templates),
+    byId(state.shares),
   ]);
 }
 
@@ -65,6 +68,7 @@ function hash(text: string): string {
  */
 export async function syncOnce(ctx: SyncContext, meta: SyncMeta): Promise<SyncResult> {
   const next: SyncMeta = { seen: { ...meta.seen }, uploadedHash: meta.uploadedHash };
+  const select = ctx.select ?? ((state: SyncState) => state);
   const ownName = deviceFileName(ctx.deviceId);
   const files = await ctx.provider.list();
   const own = files.find((f) => f.name === ownName);
@@ -76,7 +80,8 @@ export async function syncOnce(ctx: SyncContext, meta: SyncMeta): Promise<SyncRe
     const remote = parseSyncFile(await ctx.provider.download(file.id));
     // Unknown/newer format: leave it unseen, so it is merged after an app update.
     if (!remote) continue;
-    const changes = diffRemote(await ctx.repo.loadAll(), remote);
+    // Only take what belongs in this folder (e.g. one list from a shared folder).
+    const changes = diffRemote(await ctx.repo.loadAll(), select(remote));
     if (!isEmpty(changes)) pulled += await ctx.store.getState().applyRemote(changes);
     next.seen[file.id] = file.modifiedTime;
   }
@@ -85,7 +90,7 @@ export async function syncOnce(ctx: SyncContext, meta: SyncMeta): Promise<SyncRe
     if (!others.some((f) => f.id === id)) delete next.seen[id];
   }
 
-  const local = withoutOldTombstones(await ctx.repo.loadAll(), ctx.now());
+  const local = withoutOldTombstones(select(await ctx.repo.loadAll()), ctx.now());
   const localHash = hash(canonical(local));
   let pushed = false;
   if (!own || localHash !== next.uploadedHash) {

@@ -24,6 +24,7 @@ import { TodoCard } from '../todo/TodoCard';
 import { type EditTarget, TodoEditModal } from '../todo/TodoEditModal';
 import { Column } from './Column';
 import { BACKLOG_COLUMN, type Columns, weekColumnId } from './dragModel';
+import { JoinBanner } from './JoinBanner';
 import { SyncBanner } from './SyncBanner';
 import { useBoardDnd } from './useBoardDnd';
 
@@ -228,6 +229,7 @@ export function BoardPage() {
           <TagFilter selected={activeFilter} onChange={setFilter} />
         </div>
         <SyncBanner />
+        <JoinBanner />
       </IonHeader>
 
       <IonContent scrollY={false}>

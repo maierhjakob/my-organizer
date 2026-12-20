@@ -25,6 +25,8 @@ const OFF: SyncStatus = {
   error: null,
   setupError: false,
   devices: 0,
+  noAccess: [],
+  pendingJoin: null,
 };
 const offStore: StoreApi<SyncStatus> = {
   getState: () => OFF,

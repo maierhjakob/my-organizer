@@ -4,10 +4,12 @@ import { v7 as uuidv7 } from 'uuid';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { OrganizerRepository } from '../data/repository';
 import type { OrganizerStore } from '../store/organizerStore';
-import { createDriveProvider } from './driveProvider';
+import { createDriveFolders, createDriveProvider, type DriveFolders } from './driveProvider';
 import type { GoogleAuth } from './googleAuth';
-import { AuthRequiredError, SetupError, type SyncProvider } from './provider';
-import { emptyMeta, type SyncMeta, syncOnce } from './syncEngine';
+import { AuthRequiredError, NoAccessError, SetupError, type SyncProvider } from './provider';
+import { inviteLink, parseJoinInput } from './shareLinks';
+import { type AccountMeta, emptyAccountMeta, syncAccount } from './syncAccount';
+import { emptyMeta, type SyncMeta } from './syncEngine';
 
 export type SyncPhase = 'off' | 'idle' | 'syncing' | 'needsAuth' | 'error';
 
@@ -18,11 +20,17 @@ export interface SyncStatus {
   /** The sign-in failed because Google Cloud is not set up for this app/key. */
   setupError: boolean;
   devices: number;
+  /** Shared folders (ids) this account cannot reach any more. */
+  noAccess: string[];
+  /** Folder id from an invite link that was opened, until joined or dismissed. */
+  pendingJoin: string | null;
 }
 
 const KEYS = {
   enabled: 'myorganizer.sync.enabled',
   meta: 'myorganizer.sync.meta',
+  shareMeta: 'myorganizer.sync.shareMeta',
+  pendingJoin: 'myorganizer.sync.pendingJoin',
   lastSyncAt: 'myorganizer.sync.lastSyncAt',
   deviceId: 'myorganizer.deviceId',
 };
@@ -55,12 +63,60 @@ function deviceName(): string {
   return `Browser${os ? ` (${os})` : ''}`;
 }
 
-function readMeta(): SyncMeta {
+function readMeta(): AccountMeta {
   try {
-    return { ...emptyMeta(), ...JSON.parse(localStorage.getItem(KEYS.meta) ?? '{}') };
+    const priv: SyncMeta = {
+      ...emptyMeta(),
+      ...JSON.parse(localStorage.getItem(KEYS.meta) ?? '{}'),
+    };
+    const shares = JSON.parse(localStorage.getItem(KEYS.shareMeta) ?? '{}');
+    return { private: priv, shares };
   } catch {
-    return emptyMeta();
+    return emptyAccountMeta();
   }
+}
+
+function writeMeta(meta: AccountMeta) {
+  localStorage.setItem(KEYS.meta, JSON.stringify(meta.private));
+  localStorage.setItem(KEYS.shareMeta, JSON.stringify(meta.shares));
+}
+
+/** An invite link opened the app (?join=…): remember it and clean up the address. */
+function takeJoinFromUrl(): void {
+  const params = new URLSearchParams(window.location.search);
+  const id = parseJoinInput(params.get('join') ?? '');
+  if (!params.has('join')) return;
+  params.delete('join');
+  const query = params.toString();
+  history.replaceState(
+    null,
+    '',
+    window.location.pathname + (query ? `?${query}` : '') + window.location.hash,
+  );
+  if (id) localStorage.setItem(KEYS.pendingJoin, id);
+}
+
+/** Where invite links point: this web app, or the published one from the native apps. */
+function appUrl(): string | undefined {
+  return Capacitor.isNativePlatform()
+    ? undefined
+    : `${window.location.origin}${import.meta.env.BASE_URL}`;
+}
+
+/** The folder name says what it is, for people looking at their Drive. */
+const folderName = (listName: string) => `MyOrganizer – ${listName}`;
+
+export class NotASharedListError extends Error {
+  constructor() {
+    super('This folder is not a MyOrganizer shared list');
+    this.name = 'NotASharedListError';
+  }
+}
+
+export interface DriveAccess {
+  /** The private app folder (no id) or a shared list's folder. */
+  provider(folderId?: string): SyncProvider;
+  folders: DriveFolders;
 }
 
 export interface SyncController {
@@ -69,14 +125,24 @@ export interface SyncController {
   connect(): Promise<void>;
   disconnect(): Promise<void>;
   syncNow(): Promise<void>;
+  /** Shares a list with `email` (creates its folder on first use). Returns the invite link. */
+  shareList(listId: string, email: string, message: (link: string) => string): Promise<string>;
+  /** Joins a shared list from an invite link, Drive folder link or folder id. */
+  joinList(input: string): Promise<void>;
+  dismissPendingJoin(): void;
+  inviteLink(folderId: string): string;
 }
 
 export function createSyncController(
   store: OrganizerStore,
   repo: OrganizerRepository,
   auth: GoogleAuth,
-  providerFor: (auth: GoogleAuth) => SyncProvider = (a) => createDriveProvider((r) => a.token(r)),
+  driveFor: (auth: GoogleAuth) => DriveAccess = (a) => ({
+    provider: (folderId) => createDriveProvider((r) => a.token(r), undefined, folderId),
+    folders: createDriveFolders((r) => a.token(r)),
+  }),
 ): SyncController {
+  takeJoinFromUrl();
   const enabled = () => localStorage.getItem(KEYS.enabled) === '1';
   // Web: back from signing in at Google, which is how sync gets switched on there.
   if (auth.signedInByRedirect) localStorage.setItem(KEYS.enabled, '1');
@@ -86,8 +152,10 @@ export function createSyncController(
     error: null,
     setupError: false,
     devices: 0,
+    noAccess: [],
+    pendingJoin: localStorage.getItem(KEYS.pendingJoin),
   }));
-  const provider = providerFor(auth);
+  const drive = driveFor(auth);
 
   let running: Promise<void> | null = null;
   let again = false;
@@ -106,21 +174,27 @@ export function createSyncController(
         status.setState({ phase: 'syncing', error: null });
         try {
           applying = true;
-          const result = await syncOnce(
+          const result = await syncAccount(
             {
               store,
               repo,
-              provider,
+              privateProvider: drive.provider(),
+              folderProvider: (folderId) => drive.provider(folderId),
               deviceId: deviceId(),
               deviceName: deviceName(),
               now: () => new Date(),
             },
             readMeta(),
           );
-          localStorage.setItem(KEYS.meta, JSON.stringify(result.meta));
+          writeMeta(result.meta);
           const lastSyncAt = new Date().toISOString();
           localStorage.setItem(KEYS.lastSyncAt, lastSyncAt);
-          status.setState({ phase: 'idle', lastSyncAt, devices: result.devices });
+          status.setState({
+            phase: 'idle',
+            lastSyncAt,
+            devices: result.devices,
+            noAccess: result.noAccess,
+          });
         } catch (e) {
           again = false;
           if (e instanceof AuthRequiredError) status.setState({ phase: 'needsAuth' });
@@ -154,7 +228,7 @@ export function createSyncController(
   }, POLL_MS);
   void run();
 
-  return {
+  const controller: SyncController = {
     status,
     unavailableReason: auth.unavailableReason,
     async connect() {
@@ -175,9 +249,67 @@ export function createSyncController(
     async disconnect() {
       localStorage.removeItem(KEYS.enabled);
       localStorage.removeItem(KEYS.meta);
+      localStorage.removeItem(KEYS.shareMeta);
       await auth.disconnect().catch(() => {});
       status.setState({ phase: 'off', error: null, devices: 0 });
     },
     syncNow: run,
+
+    async shareList(listId, email, message) {
+      const state = store.getState();
+      let share = Object.values(state.shares).find(
+        (s) => s.listId === listId && s.role === 'owner',
+      );
+      if (!share) {
+        const list = state.lists[listId];
+        if (!list) throw new Error(`Unknown list ${listId}`);
+        const id = await state.shareableListId(listId);
+        const folderId = await drive.folders.create(folderName(list.name), id);
+        await state.addShare({ id: folderId, listId: id, role: 'owner', ownerName: null });
+        share = store.getState().shares[folderId];
+      }
+      if (!share) throw new Error('Sharing failed');
+      const link = inviteLink(share.id, appUrl());
+      await drive.folders.invite(share.id, email.trim(), message(link));
+      await run();
+      return link;
+    },
+
+    async joinList(input) {
+      const folderId = parseJoinInput(input);
+      if (!folderId) throw new NotASharedListError();
+      const state = store.getState();
+      if (!state.shares[folderId]) {
+        const folder = await drive.folders.get(folderId).catch((e) => {
+          throw e instanceof NoAccessError ? new NoAccessError() : e;
+        });
+        if (!folder.listId) throw new NotASharedListError();
+        await state.addShare({
+          id: folderId,
+          listId: folder.listId,
+          role: 'member',
+          ownerName: folder.ownerName,
+        });
+      }
+      localStorage.removeItem(KEYS.pendingJoin);
+      status.setState({ pendingJoin: null });
+      await run();
+    },
+
+    dismissPendingJoin() {
+      localStorage.removeItem(KEYS.pendingJoin);
+      status.setState({ pendingJoin: null });
+    },
+
+    inviteLink: (folderId) => inviteLink(folderId, appUrl()),
   };
+
+  // Web: opened an invite link, signed in to join it, and are back: finish joining.
+  const pending = status.getState().pendingJoin;
+  if (auth.signedInByRedirect && pending) {
+    void controller.joinList(pending).catch((e) => {
+      status.setState({ error: e instanceof Error ? e.message : String(e) });
+    });
+  }
+  return controller;
 }

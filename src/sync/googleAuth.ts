@@ -1,6 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { v7 as uuidv7 } from 'uuid';
-import { DRIVE_APPDATA_SCOPE } from './driveProvider';
+import { DRIVE_SCOPES } from './driveProvider';
 import { AuthRequiredError, SetupError } from './provider';
 import { buildAuthUrl, parseAuthRedirect, validToken } from './webOAuth';
 
@@ -85,7 +85,7 @@ function webAuth(clientId: string): GoogleAuth {
       console.warn('Google sign-in failed', result.error);
     }
   }
-  const stored = () => validToken(localStorage.getItem(WEB_TOKEN_KEY), Date.now());
+  const stored = () => validToken(localStorage.getItem(WEB_TOKEN_KEY), Date.now(), DRIVE_SCOPES);
 
   return {
     unavailableReason: null,
@@ -97,7 +97,7 @@ function webAuth(clientId: string): GoogleAuth {
         buildAuthUrl({
           clientId,
           redirectUri: `${window.location.origin}${import.meta.env.BASE_URL}`,
-          scope: DRIVE_APPDATA_SCOPE,
+          scope: DRIVE_SCOPES.join(' '),
           state,
         }),
       );

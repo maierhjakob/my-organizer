@@ -7,6 +7,8 @@ import {
 import {
   type ChecklistTemplate,
   ChecklistTemplateSchema,
+  type ListShare,
+  ListShareSchema,
   type Tag,
   TagSchema,
   type Todo,
@@ -81,6 +83,26 @@ function rowToTemplate(row: TemplateRow): ChecklistTemplate {
   });
 }
 
+interface ShareRow {
+  id: string;
+  list_id: string;
+  role: string;
+  owner_name: string | null;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+function rowToShare(row: ShareRow): ListShare {
+  return ListShareSchema.parse({
+    id: row.id,
+    listId: row.list_id,
+    role: row.role,
+    ownerName: row.owner_name,
+    updatedAt: row.updated_at,
+    deletedAt: row.deleted_at,
+  });
+}
+
 function rowToNamed(row: NamedRow) {
   return {
     id: row.id,
@@ -146,6 +168,7 @@ export class SqliteRepository implements OrganizerRepository {
     const tagRes = await this.db.query('SELECT * FROM tag;');
     const listRes = await this.db.query('SELECT * FROM list;');
     const templateRes = await this.db.query('SELECT * FROM template;');
+    const shareRes = await this.db.query('SELECT * FROM share;');
     return {
       todos: ((todoRes.values ?? []) as TodoRow[]).map(rowToTodo),
       tags: ((tagRes.values ?? []) as NamedRow[]).map((r): Tag => TagSchema.parse(rowToNamed(r))),
@@ -153,6 +176,7 @@ export class SqliteRepository implements OrganizerRepository {
         (r): TodoList => TodoListSchema.parse(rowToNamed(r)),
       ),
       templates: ((templateRes.values ?? []) as TemplateRow[]).map(rowToTemplate),
+      shares: ((shareRes.values ?? []) as ShareRow[]).map(rowToShare),
     };
   }
 
@@ -166,6 +190,24 @@ export class SqliteRepository implements OrganizerRepository {
     await this.persist();
   }
 
+  async upsertShare(share: ListShare) {
+    await this.writeShare(share);
+    await this.persist();
+  }
+
+  async purgeList(listId: string) {
+    await this.db.beginTransaction();
+    try {
+      await this.db.run('DELETE FROM todo WHERE list_id = ?;', [listId], false);
+      await this.db.run('DELETE FROM list WHERE id = ?;', [listId], false);
+      await this.db.commitTransaction();
+    } catch (e) {
+      await this.db.rollbackTransaction();
+      throw e;
+    }
+    await this.persist();
+  }
+
   async upsertMany(records: StoredRecords) {
     await this.db.beginTransaction();
     try {
@@ -173,6 +215,7 @@ export class SqliteRepository implements OrganizerRepository {
       for (const tag of records.tags) await this.writeNamed('tag', tag, false);
       for (const list of records.lists) await this.writeNamed('list', list, false);
       for (const template of records.templates) await this.writeTemplate(template, false);
+      for (const share of records.shares) await this.writeShare(share, false);
       await this.db.commitTransaction();
     } catch (e) {
       await this.db.rollbackTransaction();
@@ -249,6 +292,18 @@ export class SqliteRepository implements OrganizerRepository {
         template.updatedAt,
         template.deletedAt,
       ],
+      transaction,
+    );
+  }
+
+  private async writeShare(share: ListShare, transaction = true) {
+    await this.db.run(
+      `INSERT INTO share (id, list_id, role, owner_name, updated_at, deleted_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         list_id = excluded.list_id, role = excluded.role, owner_name = excluded.owner_name,
+         updated_at = excluded.updated_at, deleted_at = excluded.deleted_at;`,
+      [share.id, share.listId, share.role, share.ownerName, share.updatedAt, share.deletedAt],
       transaction,
     );
   }

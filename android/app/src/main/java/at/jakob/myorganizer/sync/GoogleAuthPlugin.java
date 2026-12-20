@@ -17,10 +17,11 @@ import com.google.android.gms.auth.api.identity.Identity;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.CommonStatusCodes;
 import com.google.android.gms.common.api.Scope;
-import java.util.Collections;
+import java.util.Arrays;
 
 /**
- * Access token for Google Drive sync (scope drive.appdata only), via Google Play services'
+ * Access token for Google Drive sync (drive.appdata for the private sync, drive.file for shared
+ * lists in normal Drive folders), via Google Play services'
  * AuthorizationClient. Needs an OAuth client of type "Android" for this package + signing SHA-1
  * in the Google Cloud project; no client id in the app. See src/sync/googleAuth.ts.
  */
@@ -28,6 +29,7 @@ import java.util.Collections;
 public class GoogleAuthPlugin extends Plugin {
 
     private static final String DRIVE_APPDATA = "https://www.googleapis.com/auth/drive.appdata";
+    private static final String DRIVE_FILE = "https://www.googleapis.com/auth/drive.file";
 
     private ActivityResultLauncher<IntentSenderRequest> consentLauncher;
     private PluginCall pendingCall;
@@ -73,7 +75,7 @@ public class GoogleAuthPlugin extends Plugin {
 
     private void requestToken(PluginCall call, boolean interactive) {
         AuthorizationRequest request = AuthorizationRequest.builder()
-            .setRequestedScopes(Collections.singletonList(new Scope(DRIVE_APPDATA)))
+            .setRequestedScopes(Arrays.asList(new Scope(DRIVE_APPDATA), new Scope(DRIVE_FILE)))
             .build();
         client()
             .authorize(request)

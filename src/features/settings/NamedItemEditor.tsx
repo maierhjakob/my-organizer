@@ -89,21 +89,23 @@ export function NamedItemEditor({
           void add();
         }}
       >
-        <input
-          className="quick-add__input"
-          placeholder={placeholder}
-          aria-label={placeholder}
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-        />
-        <button
-          type="submit"
-          className="quick-add__btn"
-          disabled={!newName.trim()}
-          aria-label={t('common.add')}
-        >
-          <IonIcon icon={addOutline} />
-        </button>
+        <div className="quick-add__field">
+          <input
+            className="quick-add__input"
+            placeholder={placeholder}
+            aria-label={placeholder}
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+          />
+          <button
+            type="submit"
+            className="quick-add__btn"
+            disabled={!newName.trim()}
+            aria-label={t('common.add')}
+          >
+            <IonIcon icon={addOutline} />
+          </button>
+        </div>
       </form>
     </div>
   );

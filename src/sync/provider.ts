@@ -22,6 +22,14 @@ export class SetupError extends Error {
   }
 }
 
+/** The shared folder does not exist (any more) or this account has no access to it. */
+export class NoAccessError extends Error {
+  constructor(message = 'No access to the shared folder') {
+    super(message);
+    this.name = 'NoAccessError';
+  }
+}
+
 /** Thrown when the user has to sign in (again) before syncing. */
 export class AuthRequiredError extends Error {
   constructor(message = 'Google sign-in required') {

@@ -1191,6 +1191,92 @@ ion-modal.app-sheet .ion-page {
     margin: 0 16px 8px;
   }
 }
+.sync-banner--join ion-icon {
+  color: var(--accent);
+}
+.sync-banner--join {
+  background: var(--accent-soft);
+}
+.pill-tabs__shared {
+  margin-left: 2px;
+  font-size: 13px;
+  opacity: 0.75;
+}
+/* Shared lists (settings) */
+.share-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.share-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.share-row + .share-row,
+.share-join {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.share-row__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.share-row__name {
+  font-weight: 600;
+}
+.share-row__icon {
+  color: var(--accent);
+}
+.share-row__state {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text3);
+}
+.share-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-left: 14px;
+}
+.share-row__actions .text-btn {
+  padding: 2px 0;
+}
+.text-btn--danger {
+  color: #b5553c;
+}
+.share-row__note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text3);
+}
+.share-form {
+  display: flex;
+  gap: 8px;
+}
+.share-form .field {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+}
+.share-form .btn {
+  flex: none;
+  height: auto;
+  padding: 0 18px;
+  box-shadow: none;
+}
+.share-join {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.share-join__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text3);
+}
 .sync-card {
   background: var(--card);
   border-radius: 18px;

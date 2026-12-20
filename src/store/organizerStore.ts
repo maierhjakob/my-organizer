@@ -10,6 +10,7 @@ import type {
   ChecklistItem,
   ChecklistTemplate,
   IsoDate,
+  ListShare,
   Tag,
   Todo,
   TodoList,
@@ -75,6 +76,8 @@ export interface OrganizerState {
   tags: Record<string, Tag>;
   lists: Record<string, TodoList>;
   templates: Record<string, ChecklistTemplate>;
+  /** Shared lists this account takes part in, by folder id. */
+  shares: Record<string, ListShare>;
   loaded: boolean;
   error: string | null;
 
@@ -91,7 +94,10 @@ export interface OrganizerState {
   deleteTag(id: string): Promise<void>;
   addList(name: string, color: string): Promise<TodoList>;
   updateList(id: string, patch: NamedPatch): Promise<void>;
-  /** Deletes the list and all its todos. The last remaining list cannot be deleted. */
+  /**
+   * Deletes the list and all its todos. The last remaining list cannot be deleted.
+   * For a shared list joined as a member it only leaves the list.
+   */
   deleteList(id: string): Promise<void>;
   /**
    * Applies records from another device as they are (timestamps untouched). A record is
@@ -101,6 +107,24 @@ export interface OrganizerState {
   addTemplate(name: string, items: readonly string[]): Promise<ChecklistTemplate>;
   updateTemplate(id: string, patch: TemplatePatch): Promise<void>;
   deleteTemplate(id: string): Promise<void>;
+  /** Records that this account takes part in a shared list (after sharing or joining). */
+  addShare(share: Pick<ListShare, 'id' | 'listId' | 'role' | 'ownerName'>): Promise<void>;
+  /**
+   * Ends taking part: an owner keeps the list as a private one, a member removes it from
+   * this device (without deleting it for the others).
+   */
+  endShare(id: string): Promise<void>;
+  /**
+   * The id a list can be shared under. Default lists have the same fixed id in every account,
+   * which would collide with the other person's own list, so they move to a new id first
+   * (with their todos). Other lists keep theirs.
+   */
+  shareableListId(id: string): Promise<string>;
+}
+
+/** Ids of the lists that are synced through a shared folder. */
+export function sharedListIds(shares: Record<string, ListShare>): Set<string> {
+  return new Set(Object.values(shares).map((share) => share.listId));
 }
 
 export interface TemplatePatch {
@@ -133,7 +157,7 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
 
   return createStore<OrganizerState>()((set, get) => {
     /** Optimistic update in memory, then persist. Deleted records leave the state. */
-    async function save<K extends 'todos' | 'tags' | 'lists' | 'templates'>(
+    async function save<K extends 'todos' | 'tags' | 'lists' | 'templates' | 'shares'>(
       key: K,
       record: OrganizerState[K][string],
       persist: () => Promise<void>,
@@ -155,6 +179,19 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
     const saveTag = (tag: Tag) => save('tags', tag, () => repo.upsertTag(tag));
     const saveTemplate = (template: ChecklistTemplate) =>
       save('templates', template, () => repo.upsertTemplate(template));
+    const saveShare = (share: ListShare) => save('shares', share, () => repo.upsertShare(share));
+
+    /** Removes a list from this device only (a member leaving a shared list). */
+    async function purgeList(listId: string) {
+      await repo.purgeList(listId);
+      set((s) => {
+        const todos = Object.fromEntries(
+          Object.entries(s.todos).filter(([, todo]) => todo.listId !== listId),
+        );
+        const { [listId]: _, ...lists } = s.lists;
+        return { todos, lists };
+      });
+    }
     function requireTemplate(id: string): ChecklistTemplate {
       const template = get().templates[id];
       if (!template) throw new Error(`Unknown template ${id}`);
@@ -261,6 +298,7 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
       tags: {},
       lists: {},
       templates: {},
+      shares: {},
       loaded: false,
       error: null,
 
@@ -273,6 +311,7 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
           tags: live(data.tags),
           lists: live(data.lists),
           templates: live(data.templates),
+          shares: live(data.shares),
           loaded: true,
           error: null,
         });
@@ -339,6 +378,14 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
         // A changed date or list re-sorts the todo by date.
         if (next.date !== todo.date || next.listId !== todo.listId) {
           next.sortKey = keyByDate(next.listId, next.date, id);
+        }
+        // Moving a todo out of a shared list: the others must see it disappear, so it is
+        // deleted there and continues under a new id (its old id stays in the shared folder).
+        if (next.listId !== todo.listId && sharedListIds(get().shares).has(todo.listId)) {
+          const now = stamp();
+          await saveTodo({ ...todo, updatedAt: now, deletedAt: now });
+          await saveTodo({ ...next, id: deps.newId(), createdAt: now });
+          return;
         }
         await saveTodo(next);
       },
@@ -421,6 +468,12 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
         if (Object.keys(get().lists).length <= 1) {
           throw new Error('The last list cannot be deleted');
         }
+        // A member deleting a shared list only leaves it; deleting it for everyone is up to
+        // the owner (whose deletion reaches the others through the shared folder).
+        const memberShare = Object.values(get().shares).find(
+          (share) => share.listId === id && share.role === 'member',
+        );
+        if (memberShare) return get().endShare(memberShare.id);
         const now = stamp();
         for (const todo of Object.values(get().todos)) {
           if (todo.listId === id) await saveTodo({ ...todo, updatedAt: now, deletedAt: now });
@@ -430,7 +483,7 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
 
       async applyRemote(changes) {
         const current = get();
-        const fresh = <T extends Todo | Tag | TodoList | ChecklistTemplate>(
+        const fresh = <T extends Todo | Tag | TodoList | ChecklistTemplate | ListShare>(
           items: T[],
           live: Record<string, T>,
         ) =>
@@ -442,10 +495,11 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
         const tags = fresh(changes.tags, current.tags);
         const lists = fresh(changes.lists, current.lists);
         const templates = fresh(changes.templates, current.templates);
-        const count = todos.length + tags.length + lists.length + templates.length;
+        const shares = fresh(changes.shares, current.shares);
+        const count = todos.length + tags.length + lists.length + templates.length + shares.length;
         if (count === 0) return 0;
-        await repo.upsertMany({ todos, tags, lists, templates });
-        const merge = <T extends Todo | Tag | TodoList | ChecklistTemplate>(
+        await repo.upsertMany({ todos, tags, lists, templates, shares });
+        const merge = <T extends Todo | Tag | TodoList | ChecklistTemplate | ListShare>(
           map: Record<string, T>,
           items: T[],
         ) => {
@@ -461,7 +515,12 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
           tags: merge(s.tags, tags),
           lists: merge(s.lists, lists),
           templates: merge(s.templates, templates),
+          shares: merge(s.shares, shares),
         }));
+        // Left a shared list on another of my devices: remove it here too.
+        for (const share of shares) {
+          if (share.deletedAt !== null && share.role === 'member') await purgeList(share.listId);
+        }
         return count;
       },
 
@@ -486,6 +545,31 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
           ...(patch.items !== undefined && { items: cleanTemplateItems(patch.items) }),
           updatedAt: stamp(),
         });
+      },
+
+      async addShare(input) {
+        await saveShare({ ...input, updatedAt: stamp(), deletedAt: null });
+      },
+
+      async endShare(id) {
+        const share = get().shares[id];
+        if (!share) throw new Error(`Unknown share ${id}`);
+        const now = stamp();
+        await saveShare({ ...share, updatedAt: now, deletedAt: now });
+        if (share.role === 'member') await purgeList(share.listId);
+      },
+
+      async shareableListId(id) {
+        const list = requireList(id);
+        if (!DEFAULT_LISTS.some((def) => def.id === id)) return id;
+        const newId = deps.newId();
+        const now = stamp();
+        await saveList({ ...list, id: newId, updatedAt: now });
+        for (const todo of Object.values(get().todos)) {
+          if (todo.listId === id) await saveTodo({ ...todo, listId: newId, updatedAt: now });
+        }
+        await saveList({ ...list, updatedAt: now, deletedAt: now });
+        return newId;
       },
 
       async deleteTemplate(id) {

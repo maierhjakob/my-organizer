@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash screen: the app's background colour (the bg colour in src/theme/app.css). -->
+    <color name="splash_bg">#FCF9F6</color>
+    <!-- Circle behind the icon; same as the background in light mode. -->
+    <color name="splash_icon_bg">#FCF9F6</color>
+</resources>

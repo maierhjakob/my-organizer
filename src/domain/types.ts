@@ -46,6 +46,23 @@ export const ChecklistTemplateSchema = z.object({
 });
 export type ChecklistTemplate = z.infer<typeof ChecklistTemplateSchema>;
 
+/**
+ * This account takes part in a shared list: the list's records are synced through a normal
+ * Drive folder (id = the folder id) instead of the private app folder. Synced privately, so
+ * all of the user's devices join.
+ */
+export const ListShareSchema = z.object({
+  id: z.string().min(1),
+  listId: z.string().min(1),
+  /** owner: created the folder and invites people; member: joined via an invite. */
+  role: z.enum(['owner', 'member']),
+  /** Who shared it (members only), for display. */
+  ownerName: z.string().nullable(),
+  updatedAt: TimestampSchema,
+  deletedAt: TimestampSchema.nullable(),
+});
+export type ListShare = z.infer<typeof ListShareSchema>;
+
 export const TodoSchema = z.object({
   id: z.string().min(1),
   /** The list the todo belongs to. Empty only for data from before lists existed. */

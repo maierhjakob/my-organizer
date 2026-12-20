@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode: navy background, the (light) icon sits on a cream circle. -->
+    <color name="splash_bg">#12162A</color>
+    <color name="splash_icon_bg">#FCF9F6</color>
+</resources>

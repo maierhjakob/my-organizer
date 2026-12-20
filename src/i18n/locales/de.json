@@ -121,5 +121,37 @@
     "edit": "„{{name}}“ bearbeiten",
     "confirmDelete": "Vorlage „{{name}}“ löschen?",
     "delete": "Vorlage löschen"
+  },
+  "sharing": {
+    "title": "Geteilte Listen",
+    "hint": "Teile eine Liste mit jemandem: Sie wird über einen Ordner in deinem Google Drive synchronisiert, den nur ihr öffnen könnt. Alles andere bleibt privat.",
+    "connectFirst": "Verbinde oben Google Drive, um Listen zu teilen.",
+    "notShared": "Privat",
+    "sharedByMe": "Von dir geteilt",
+    "sharedBy": "Geteilt von {{name}}",
+    "share": "Teilen",
+    "inviteMore": "Jemanden einladen",
+    "copyLink": "Einladungslink kopieren",
+    "copied": "Einladungslink kopiert.",
+    "stop": "Nicht mehr teilen",
+    "leave": "Verlassen",
+    "invite": "Einladen",
+    "emailPlaceholder": "Google-E-Mail-Adresse",
+    "invited": "{{email}} eingeladen. Google schickt eine E-Mail mit dem Link.",
+    "inviteMessage": "Ich habe meine Liste „{{name}}“ in MyOrganizer mit dir geteilt. Öffne diesen Link und melde dich mit diesem Google-Konto an, um beizutreten: {{link}}",
+    "joinLabel": "Geteilter Liste beitreten",
+    "joinPlaceholder": "Einladungslink",
+    "join": "Beitreten",
+    "signInAndJoin": "Anmelden & beitreten",
+    "banner": "Jemand hat eine Liste mit dir geteilt.",
+    "lostAccess": "Kein Zugriff mehr auf diese geteilte Liste.",
+    "confirmStop": "„{{name}}“ nicht mehr teilen? Du behältst die Liste privat; die anderen behalten ihre Kopie, bekommen aber deine Änderungen nicht mehr.",
+    "confirmLeave": "„{{name}}“ verlassen? Sie wird von deinen Geräten entfernt und bleibt für die anderen bestehen.",
+    "confirmDeleteShared": "Die geteilte Liste „{{name}}“ mit allen {{count}} Todos löschen – für alle, mit denen sie geteilt ist?",
+    "error": {
+      "noAccess": "Kein Zugriff: Die Liste wurde nicht mit diesem Google-Konto geteilt. Bitte um eine Einladung an das Konto, mit dem du angemeldet bist.",
+      "notShared": "Das ist kein MyOrganizer-Einladungslink.",
+      "signIn": "Bitte melde dich erneut bei Google an (Einstellungen → Sync)."
+    }
   }
 }

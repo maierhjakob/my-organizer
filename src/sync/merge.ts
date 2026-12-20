@@ -43,6 +43,7 @@ export function diffRemote(local: SyncState, remote: SyncState): SyncState {
     tags: winners(local.tags, remote.tags),
     lists: winners(local.lists, remote.lists),
     templates: winners(local.templates, remote.templates),
+    shares: winners(local.shares, remote.shares),
   };
 }
 
@@ -51,7 +52,8 @@ export function isEmpty(state: SyncState): boolean {
     state.todos.length === 0 &&
     state.tags.length === 0 &&
     state.lists.length === 0 &&
-    state.templates.length === 0
+    state.templates.length === 0 &&
+    state.shares.length === 0
   );
 }
 
@@ -74,5 +76,6 @@ export function withoutOldTombstones(
     tags: keep(state.tags),
     lists: keep(state.lists),
     templates: keep(state.templates),
+    shares: keep(state.shares),
   };
 }

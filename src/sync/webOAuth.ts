@@ -11,6 +11,8 @@ export interface StoredToken {
   token: string;
   /** Epoch milliseconds. */
   expiresAt: number;
+  /** Granted scopes (space separated). Missing in tokens from older app versions. */
+  scope?: string;
 }
 
 export function buildAuthUrl(params: {
@@ -19,6 +21,7 @@ export function buildAuthUrl(params: {
   scope: string;
   state: string;
 }): string {
+  // scope: several scopes separated by spaces.
   const query = new URLSearchParams({
     client_id: params.clientId,
     redirect_uri: params.redirectUri,
@@ -51,16 +54,27 @@ export function parseAuthRedirect(
   if (error) return { kind: 'error', error };
   const token = params.get('access_token') as string;
   const expiresIn = Number(params.get('expires_in') ?? '3600') || 3600;
-  return { kind: 'token', token: { token, expiresAt: now + expiresIn * 1000 } };
+  const scope = params.get('scope') ?? undefined;
+  return {
+    kind: 'token',
+    token: { token, expiresAt: now + expiresIn * 1000, ...(scope && { scope }) },
+  };
 }
 
-/** A stored token that is still valid for at least another minute, else null. */
-export function validToken(raw: string | null, now: number): StoredToken | null {
+/**
+ * A stored token that is still valid for at least another minute and was granted all
+ * `required` scopes, else null (then the user signs in again).
+ */
+export function validToken(
+  raw: string | null,
+  now: number,
+  required: readonly string[] = [],
+): StoredToken | null {
   try {
     const value = JSON.parse(raw ?? 'null') as StoredToken | null;
-    return value && typeof value.token === 'string' && value.expiresAt > now + 60_000
-      ? value
-      : null;
+    if (!value || typeof value.token !== 'string' || value.expiresAt <= now + 60_000) return null;
+    const granted = (value.scope ?? '').split(' ');
+    return required.every((s) => granted.includes(s)) ? value : null;
   } catch {
     return null;
   }

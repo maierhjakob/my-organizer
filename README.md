@@ -118,6 +118,25 @@ requested – the app cannot see any other Drive files, and Google classifies it
   board offers "Sign in again".
 - iOS: not implemented yet. Deletions older than 60 days are no longer uploaded.
 
+### Shared lists
+
+A list can be shared with other Google accounts (⚙ → Shared lists). Its records (the list and
+its todos, incl. tombstones) are then synced through a normal Drive folder in the owner's Drive
+instead of the private app folder; each device writes its own file there, like in the app
+folder. Tags, templates and all other lists stay private.
+
+- Sharing creates the folder (`MyOrganizer – <list>`, tagged with the list id in
+  `appProperties`) and invites by email (Drive permission + Google's notification email with
+  the invite link `…/my-organizer/?join=<folderId>`). Default lists move to a fresh id first,
+  since `list-privat` etc. exist in every account.
+- Joining (invite link, or pasting it under Shared lists) records a `share` row, which syncs
+  privately, so all of the user's devices join. Leaving removes the list locally without
+  tombstones; it stays for the others. Moving a todo out of a shared list deletes it there.
+- Scope `drive.file` (non-sensitive): the app only sees files it created, in any account,
+  once they are shared with the user. Code: `src/sync/syncAccount.ts`, `shareScope.ts`,
+  `shareLinks.ts`, `driveProvider.ts` (`createDriveFolders`).
+- While the OAuth consent screen is in "Testing", every person needs to be a test user.
+
 ### One-time setup (Google Cloud Console)
 
 1. Create a project, enable the **Google Drive API**.

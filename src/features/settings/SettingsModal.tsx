@@ -4,6 +4,7 @@ import { useOrganizer } from '../../store/StoreContext';
 import { useSortedLists } from '../lists/useSortedLists';
 import { useSortedTags } from '../tags/useSortedTags';
 import { NamedItemEditor } from './NamedItemEditor';
+import { SharingSection } from './SharingSection';
 import { SyncSection } from './SyncSection';
 import { ThemeSection } from './ThemeSection';
 
@@ -21,6 +22,7 @@ export function SettingsModal({ isOpen, onClose }: Props) {
   const addList = useOrganizer((s) => s.addList);
   const updateList = useOrganizer((s) => s.updateList);
   const deleteList = useOrganizer((s) => s.deleteList);
+  const shares = useOrganizer((s) => s.shares);
   const addTag = useOrganizer((s) => s.addTag);
   const updateTag = useOrganizer((s) => s.updateTag);
   const deleteTag = useOrganizer((s) => s.deleteTag);
@@ -40,7 +42,13 @@ export function SettingsModal({ isOpen, onClose }: Props) {
           canDelete={() => lists.length > 1}
           onDelete={(list) => {
             const count = Object.values(todos).filter((todo) => todo.listId === list.id).length;
-            if (window.confirm(t('lists.confirmDelete', { name: list.name, count }))) {
+            const share = Object.values(shares).find((s) => s.listId === list.id);
+            const question = !share
+              ? t('lists.confirmDelete', { name: list.name, count })
+              : share.role === 'member'
+                ? t('sharing.confirmLeave', { name: list.name })
+                : t('sharing.confirmDeleteShared', { name: list.name, count });
+            if (window.confirm(question)) {
               void deleteList(list.id);
             }
           }}
@@ -63,6 +71,8 @@ export function SettingsModal({ isOpen, onClose }: Props) {
       </section>
 
       <SyncSection />
+
+      <SharingSection />
 
       <ThemeSection />
     </Sheet>

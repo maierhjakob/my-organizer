@@ -1,4 +1,4 @@
-import type { ChecklistTemplate, Tag, Todo, TodoList } from '../domain/types';
+import type { ChecklistTemplate, ListShare, Tag, Todo, TodoList } from '../domain/types';
 
 /** Everything the repository stores, including soft-deleted records. */
 export interface StoredRecords {
@@ -6,6 +6,7 @@ export interface StoredRecords {
   tags: Tag[];
   lists: TodoList[];
   templates: ChecklistTemplate[];
+  shares: ListShare[];
 }
 
 /**
@@ -22,6 +23,12 @@ export interface OrganizerRepository {
   upsertTag(tag: Tag): Promise<void>;
   upsertList(list: TodoList): Promise<void>;
   upsertTemplate(template: ChecklistTemplate): Promise<void>;
+  upsertShare(share: ListShare): Promise<void>;
+  /**
+   * Removes a list and its todos from this device without leaving tombstones (leaving a
+   * shared list must not delete it for the others).
+   */
+  purgeList(listId: string): Promise<void>;
   /** Writes many records at once (sync), persisting only once. */
   upsertMany(records: StoredRecords): Promise<void>;
 }
