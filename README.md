@@ -3,6 +3,9 @@
 Personal organizer: todos as cards, tags (Arbeit / Privat / custom), drag & drop,
 week view (this week + 2), backlog for undated todos, open todos roll over to today.
 
+**Web app:** https://maierhjakob.github.io/my-organizer/ (on an iPhone: Safari → Share → "Add to
+Home Screen", see [Web (GitHub Pages)](#web-github-pages)).
+
 Stack: Capacitor · React · Ionic React · Vite · zustand · SQLite (`@capacitor-community/sqlite`,
 web via `jeep-sqlite`) · date-fns · zod · i18next · Vitest · Biome.
 
