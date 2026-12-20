@@ -42,11 +42,17 @@ export function diffRemote(local: SyncState, remote: SyncState): SyncState {
     todos: winners(local.todos, remote.todos),
     tags: winners(local.tags, remote.tags),
     lists: winners(local.lists, remote.lists),
+    templates: winners(local.templates, remote.templates),
   };
 }
 
 export function isEmpty(state: SyncState): boolean {
-  return state.todos.length === 0 && state.tags.length === 0 && state.lists.length === 0;
+  return (
+    state.todos.length === 0 &&
+    state.tags.length === 0 &&
+    state.lists.length === 0 &&
+    state.templates.length === 0
+  );
 }
 
 export const TOMBSTONE_TTL_DAYS = 60;
@@ -63,5 +69,10 @@ export function withoutOldTombstones(
   const cutoff = new Date(now.getTime() - ttlDays * 86_400_000).toISOString();
   const keep = <T extends Versioned>(items: T[]) =>
     items.filter((r) => r.deletedAt === null || r.deletedAt >= cutoff);
-  return { todos: keep(state.todos), tags: keep(state.tags), lists: keep(state.lists) };
+  return {
+    todos: keep(state.todos),
+    tags: keep(state.tags),
+    lists: keep(state.lists),
+    templates: keep(state.templates),
+  };
 }

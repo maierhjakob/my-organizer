@@ -1,10 +1,11 @@
 import { IonIcon } from '@ionic/react';
-import { addOutline, briefcaseOutline, closeOutline } from 'ionicons/icons';
+import { addOutline, closeOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { v7 as uuidv7 } from 'uuid';
-import { packingList, withTemplate } from '../../domain/packingList';
+import { withTemplate } from '../../domain/packingList';
 import type { ChecklistItem } from '../../domain/types';
+import { TemplateBar } from './TemplateBar';
 
 interface Props {
   items: ChecklistItem[];
@@ -13,10 +14,10 @@ interface Props {
 
 /**
  * Checklist in the todo dialog: tick, rename, remove, and add items (Enter adds).
- * "Packing list" appends the default packing list.
+ * Below it the checklist templates (packing list, own lists) can be inserted and edited.
  */
 export function ChecklistEditor({ items, onChange }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [newText, setNewText] = useState('');
 
   const update = (id: string, patch: Partial<ChecklistItem>) =>
@@ -77,22 +78,12 @@ export function ChecklistEditor({ items, onChange }: Props) {
           onBlur={add}
         />
       </div>
-      <button
-        type="button"
-        className="checklist-editor__template"
-        onClick={() =>
-          onChange(
-            withTemplate(items, packingList(i18n.language), (text) => ({
-              id: uuidv7(),
-              text,
-              done: false,
-            })),
-          )
+      <TemplateBar
+        currentItems={items.map((item) => item.text)}
+        onInsert={(texts) =>
+          onChange(withTemplate(items, texts, (text) => ({ id: uuidv7(), text, done: false })))
         }
-      >
-        <IonIcon icon={briefcaseOutline} />
-        {t('checklist.packingList')}
-      </button>
+      />
     </div>
   );
 }

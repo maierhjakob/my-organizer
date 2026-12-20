@@ -109,7 +109,17 @@
     "item": "Checklist item",
     "addPlaceholder": "Add item …",
     "remove": "Remove “{{text}}”",
-    "progress": "Checklist: {{done}} of {{total}} done",
-    "packingList": "Add packing list"
+    "progress": "Checklist: {{done}} of {{total}} done"
+  },
+  "templates": {
+    "new": "Template",
+    "newTitle": "New template",
+    "editTitle": "Edit template",
+    "name": "Template name",
+    "namePlaceholder": "Name, e.g. Shopping list",
+    "insert": "Add “{{name}}” to the checklist",
+    "edit": "Edit “{{name}}”",
+    "confirmDelete": "Delete the template “{{name}}”?",
+    "delete": "Delete template"
   }
 }

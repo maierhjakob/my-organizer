@@ -5,6 +5,8 @@ import {
   type SQLiteDBConnection,
 } from '@capacitor-community/sqlite';
 import {
+  type ChecklistTemplate,
+  ChecklistTemplateSchema,
   type Tag,
   TagSchema,
   type Todo,
@@ -12,7 +14,7 @@ import {
   TodoListSchema,
   TodoSchema,
 } from '../domain/types';
-import type { OrganizerRepository } from './repository';
+import type { OrganizerRepository, StoredRecords } from './repository';
 import { MIGRATIONS } from './schema';
 
 const DB_NAME = 'myorganizer';
@@ -54,6 +56,26 @@ function rowToTodo(row: TodoRow): Todo {
     tagIds: JSON.parse(row.tag_ids),
     checklist: JSON.parse(row.checklist),
     createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    deletedAt: row.deleted_at,
+  });
+}
+
+interface TemplateRow {
+  id: string;
+  name: string;
+  items: string;
+  sort_key: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+function rowToTemplate(row: TemplateRow): ChecklistTemplate {
+  return ChecklistTemplateSchema.parse({
+    id: row.id,
+    name: row.name,
+    items: JSON.parse(row.items),
+    sortKey: row.sort_key,
     updatedAt: row.updated_at,
     deletedAt: row.deleted_at,
   });
@@ -123,12 +145,14 @@ export class SqliteRepository implements OrganizerRepository {
     const todoRes = await this.db.query('SELECT * FROM todo;');
     const tagRes = await this.db.query('SELECT * FROM tag;');
     const listRes = await this.db.query('SELECT * FROM list;');
+    const templateRes = await this.db.query('SELECT * FROM template;');
     return {
       todos: ((todoRes.values ?? []) as TodoRow[]).map(rowToTodo),
       tags: ((tagRes.values ?? []) as NamedRow[]).map((r): Tag => TagSchema.parse(rowToNamed(r))),
       lists: ((listRes.values ?? []) as NamedRow[]).map(
         (r): TodoList => TodoListSchema.parse(rowToNamed(r)),
       ),
+      templates: ((templateRes.values ?? []) as TemplateRow[]).map(rowToTemplate),
     };
   }
 
@@ -137,12 +161,18 @@ export class SqliteRepository implements OrganizerRepository {
     await this.persist();
   }
 
-  async upsertMany(records: { todos: Todo[]; tags: Tag[]; lists: TodoList[] }) {
+  async upsertTemplate(template: ChecklistTemplate) {
+    await this.writeTemplate(template);
+    await this.persist();
+  }
+
+  async upsertMany(records: StoredRecords) {
     await this.db.beginTransaction();
     try {
       for (const todo of records.todos) await this.writeTodo(todo, false);
       for (const tag of records.tags) await this.writeNamed('tag', tag, false);
       for (const list of records.lists) await this.writeNamed('list', list, false);
+      for (const template of records.templates) await this.writeTemplate(template, false);
       await this.db.commitTransaction();
     } catch (e) {
       await this.db.rollbackTransaction();
@@ -200,6 +230,25 @@ export class SqliteRepository implements OrganizerRepository {
          name = excluded.name, color = excluded.color, sort_key = excluded.sort_key,
          updated_at = excluded.updated_at, deleted_at = excluded.deleted_at;`,
       [item.id, item.name, item.color, item.sortKey, item.updatedAt, item.deletedAt],
+      transaction,
+    );
+  }
+
+  private async writeTemplate(template: ChecklistTemplate, transaction = true) {
+    await this.db.run(
+      `INSERT INTO template (id, name, items, sort_key, updated_at, deleted_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         name = excluded.name, items = excluded.items, sort_key = excluded.sort_key,
+         updated_at = excluded.updated_at, deleted_at = excluded.deleted_at;`,
+      [
+        template.id,
+        template.name,
+        JSON.stringify(template.items),
+        template.sortKey,
+        template.updatedAt,
+        template.deletedAt,
+      ],
       transaction,
     );
   }

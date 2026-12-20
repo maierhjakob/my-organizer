@@ -109,7 +109,17 @@
     "item": "Checklisten-Eintrag",
     "addPlaceholder": "Eintrag hinzufügen …",
     "remove": "„{{text}}“ entfernen",
-    "progress": "Checkliste: {{done}} von {{total}} erledigt",
-    "packingList": "Packliste einfügen"
+    "progress": "Checkliste: {{done}} von {{total}} erledigt"
+  },
+  "templates": {
+    "new": "Vorlage",
+    "newTitle": "Neue Vorlage",
+    "editTitle": "Vorlage bearbeiten",
+    "name": "Name der Vorlage",
+    "namePlaceholder": "Name, z. B. Einkaufsliste",
+    "insert": "„{{name}}“ zur Checkliste hinzufügen",
+    "edit": "„{{name}}“ bearbeiten",
+    "confirmDelete": "Vorlage „{{name}}“ löschen?",
+    "delete": "Vorlage löschen"
   }
 }

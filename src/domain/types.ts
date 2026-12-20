@@ -34,6 +34,18 @@ export const ChecklistItemSchema = z.object({
 });
 export type ChecklistItem = z.infer<typeof ChecklistItemSchema>;
 
+/** A reusable checklist (e.g. the packing list), inserted into a todo's checklist. */
+export const ChecklistTemplateSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  items: z.array(z.string()),
+  sortKey: z.string().min(1),
+  updatedAt: TimestampSchema,
+  /** Soft delete marker, kept so that deletions can be synced. */
+  deletedAt: TimestampSchema.nullable(),
+});
+export type ChecklistTemplate = z.infer<typeof ChecklistTemplateSchema>;
+
 export const TodoSchema = z.object({
   id: z.string().min(1),
   /** The list the todo belongs to. Empty only for data from before lists existed. */

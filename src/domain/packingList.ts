@@ -1,4 +1,9 @@
-/** Default packing list, filled into a checklist with the "Packing list" button. */
+/** Fixed id of the seeded packing list template, the same on every device. */
+export const PACKING_TEMPLATE_ID = 'template-packing';
+
+const PACKING_NAME = { de: 'Packliste', en: 'Packing list' } as const;
+
+/** Default packing list, seeded as the first checklist template (then editable). */
 const PACKING_LIST: Readonly<Record<'de' | 'en', readonly string[]>> = {
   de: [
     'Reisepass / Ausweis',
@@ -62,9 +67,15 @@ const PACKING_LIST: Readonly<Record<'de' | 'en', readonly string[]>> = {
   ],
 };
 
-/** The packing list in the UI language (German unless English). */
-export function packingList(language: string): readonly string[] {
-  return language.startsWith('en') ? PACKING_LIST.en : PACKING_LIST.de;
+/** The default packing list (name and items) in the UI language, German unless English. */
+export function defaultPackingList(language: string): { name: string; items: readonly string[] } {
+  const lang = language.startsWith('en') ? 'en' : 'de';
+  return { name: PACKING_NAME[lang], items: PACKING_LIST[lang] };
+}
+
+/** Trims template items and drops empty ones. */
+export function cleanTemplateItems(items: readonly string[]): string[] {
+  return items.map((item) => item.trim()).filter(Boolean);
 }
 
 /** Appends the template items that are not on the checklist yet (case-insensitive). */

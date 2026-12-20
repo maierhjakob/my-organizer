@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { packingList, withTemplate } from './packingList';
+import { cleanTemplateItems, defaultPackingList, withTemplate } from './packingList';
 
 describe('packing list', () => {
   it('picks the UI language, German by default', () => {
-    expect(packingList('de')[0]).toBe('Reisepass / Ausweis');
-    expect(packingList('en-GB')[0]).toBe('Passport / ID');
-    expect(packingList('fr')).toBe(packingList('de'));
+    expect(defaultPackingList('de')).toMatchObject({ name: 'Packliste' });
+    expect(defaultPackingList('de').items[0]).toBe('Reisepass / Ausweis');
+    expect(defaultPackingList('en-GB').items[0]).toBe('Passport / ID');
+    expect(defaultPackingList('fr')).toEqual(defaultPackingList('de'));
+  });
+
+  it('cleans template items', () => {
+    expect(cleanTemplateItems([' Milch ', '', '  ', 'Brot'])).toEqual(['Milch', 'Brot']);
   });
 
   it('appends only items that are not there yet', () => {

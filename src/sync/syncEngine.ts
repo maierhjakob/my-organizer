@@ -41,7 +41,12 @@ export interface SyncResult {
 function canonical(state: SyncState): string {
   const byId = <T extends { id: string }>(items: T[]) =>
     [...items].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return JSON.stringify([byId(state.todos), byId(state.tags), byId(state.lists)]);
+  return JSON.stringify([
+    byId(state.todos),
+    byId(state.tags),
+    byId(state.lists),
+    byId(state.templates),
+  ]);
 }
 
 /** FNV-1a, enough to detect changes (not for security). */

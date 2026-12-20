@@ -436,22 +436,92 @@ em {
   outline: none;
   border-bottom-color: var(--accent);
 }
-.checklist-editor__template {
+/* Checklist templates: [≡ Name | ✎] pills, and the inline editor */
+.template-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.template-chip {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  align-self: flex-start;
-  margin-top: 6px;
-  padding: 6px 12px;
+  align-items: stretch;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--card);
+  overflow: hidden;
+}
+.template-chip__insert,
+.template-chip__edit,
+.template-chip--new {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: none;
   color: var(--text2);
   font: 600 12.5px var(--sans);
   cursor: pointer;
 }
-.checklist-editor__template ion-icon {
+.template-chip__insert {
+  padding: 7px 10px 7px 12px;
+}
+.template-chip__insert ion-icon {
   color: var(--accent);
+}
+.template-chip__edit {
+  padding: 7px 11px 7px 9px;
+  border-left: 1px solid var(--line);
+  color: var(--text3);
+  font-size: 14px;
+}
+.template-chip--new {
+  padding: 7px 12px;
+  border: 1px dashed var(--line);
+  color: var(--text3);
+}
+.template-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+.template-editor__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.template-editor__title {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text3);
+}
+.template-editor__save {
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: var(--accent);
+  color: #fff;
+  font: 600 12.5px var(--sans);
+  cursor: pointer;
+}
+.template-editor__save:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.template-editor__delete {
+  align-self: flex-start;
+  margin-top: 4px;
+  border: none;
+  background: none;
+  padding: 4px 0;
+  color: #b5553c;
+  font: 600 12.5px var(--sans);
+  cursor: pointer;
 }
 .checklist-editor__text--done {
   color: var(--text3);

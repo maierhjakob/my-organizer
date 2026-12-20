@@ -46,4 +46,15 @@ export const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE todo ADD COLUMN checklist TEXT NOT NULL DEFAULT '[]';
   `,
+  // v4: checklist templates (packing list, own lists); items as JSON.
+  `
+  CREATE TABLE IF NOT EXISTS template (
+    id          TEXT PRIMARY KEY NOT NULL,
+    name        TEXT NOT NULL,
+    items       TEXT NOT NULL DEFAULT '[]',
+    sort_key    TEXT NOT NULL,
+    updated_at  TEXT NOT NULL,
+    deleted_at  TEXT
+  );
+  `,
 ];

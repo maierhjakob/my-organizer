@@ -1,4 +1,12 @@
-import type { Tag, Todo, TodoList } from '../domain/types';
+import type { ChecklistTemplate, Tag, Todo, TodoList } from '../domain/types';
+
+/** Everything the repository stores, including soft-deleted records. */
+export interface StoredRecords {
+  todos: Todo[];
+  tags: Tag[];
+  lists: TodoList[];
+  templates: ChecklistTemplate[];
+}
 
 /**
  * Persistence boundary. The UI and store never talk to SQLite directly, so storage can be
@@ -9,10 +17,11 @@ import type { Tag, Todo, TodoList } from '../domain/types';
  */
 export interface OrganizerRepository {
   /** All records, including soft-deleted ones. */
-  loadAll(): Promise<{ todos: Todo[]; tags: Tag[]; lists: TodoList[] }>;
+  loadAll(): Promise<StoredRecords>;
   upsertTodo(todo: Todo): Promise<void>;
   upsertTag(tag: Tag): Promise<void>;
   upsertList(list: TodoList): Promise<void>;
+  upsertTemplate(template: ChecklistTemplate): Promise<void>;
   /** Writes many records at once (sync), persisting only once. */
-  upsertMany(records: { todos: Todo[]; tags: Tag[]; lists: TodoList[] }): Promise<void>;
+  upsertMany(records: StoredRecords): Promise<void>;
 }

@@ -4,8 +4,16 @@ import type { OrganizerRepository } from '../data/repository';
 import { columnTodos, keyForDate } from '../domain/board';
 import { LEGACY_COLOR_MAP } from '../domain/colors';
 import { compareBySortKey, keyAfterAll, keyBetween } from '../domain/ordering';
+import { cleanTemplateItems, defaultPackingList, PACKING_TEMPLATE_ID } from '../domain/packingList';
 import { effectiveDate, isOverdue } from '../domain/rollover';
-import type { ChecklistItem, IsoDate, Tag, Todo, TodoList } from '../domain/types';
+import type {
+  ChecklistItem,
+  ChecklistTemplate,
+  IsoDate,
+  Tag,
+  Todo,
+  TodoList,
+} from '../domain/types';
 import { sameWeekdayIn, todayIso, weekStartOf } from '../domain/week';
 import { newerOf } from '../sync/merge';
 import type { SyncState } from '../sync/syncFormat';
@@ -66,6 +74,7 @@ export interface OrganizerState {
   todos: Record<string, Todo>;
   tags: Record<string, Tag>;
   lists: Record<string, TodoList>;
+  templates: Record<string, ChecklistTemplate>;
   loaded: boolean;
   error: string | null;
 
@@ -89,14 +98,29 @@ export interface OrganizerState {
    * skipped if the local one changed in the meantime and is newer. Returns how many applied.
    */
   applyRemote(changes: SyncState): Promise<number>;
+  addTemplate(name: string, items: readonly string[]): Promise<ChecklistTemplate>;
+  updateTemplate(id: string, patch: TemplatePatch): Promise<void>;
+  deleteTemplate(id: string): Promise<void>;
+}
+
+export interface TemplatePatch {
+  name?: string;
+  items?: readonly string[];
 }
 
 export interface StoreDeps {
   now: () => Date;
   newId: () => string;
+  /** UI language, for the seeded packing list (German unless English). */
+  language?: () => string;
 }
 
 const defaultDeps: StoreDeps = { now: () => new Date(), newId: () => uuidv7() };
+
+/** Templates sorted for display. */
+export function sortedTemplates(templates: Record<string, ChecklistTemplate>): ChecklistTemplate[] {
+  return Object.values(templates).sort(compareBySortKey);
+}
 
 /** Lists sorted for display. */
 export function sortedLists(lists: Record<string, TodoList>): TodoList[] {
@@ -109,7 +133,7 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
 
   return createStore<OrganizerState>()((set, get) => {
     /** Optimistic update in memory, then persist. Deleted records leave the state. */
-    async function save<K extends 'todos' | 'tags' | 'lists'>(
+    async function save<K extends 'todos' | 'tags' | 'lists' | 'templates'>(
       key: K,
       record: OrganizerState[K][string],
       persist: () => Promise<void>,
@@ -129,6 +153,18 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
     }
     const saveTodo = (todo: Todo) => save('todos', todo, () => repo.upsertTodo(todo));
     const saveTag = (tag: Tag) => save('tags', tag, () => repo.upsertTag(tag));
+    const saveTemplate = (template: ChecklistTemplate) =>
+      save('templates', template, () => repo.upsertTemplate(template));
+    function requireTemplate(id: string): ChecklistTemplate {
+      const template = get().templates[id];
+      if (!template) throw new Error(`Unknown template ${id}`);
+      return template;
+    }
+    function cleanTemplateName(name: string): string {
+      const trimmed = name.trim();
+      if (!trimmed) throw new Error('Name must not be empty');
+      return trimmed;
+    }
     const saveList = (list: TodoList) => save('lists', list, () => repo.upsertList(list));
 
     function requireTodo(id: string): Todo {
@@ -224,6 +260,7 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
       todos: {},
       tags: {},
       lists: {},
+      templates: {},
       loaded: false,
       error: null,
 
@@ -235,9 +272,24 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
           todos: live(data.todos),
           tags: live(data.tags),
           lists: live(data.lists),
+          templates: live(data.templates),
           loaded: true,
           error: null,
         });
+        // The packing list is seeded once with a fixed id and timestamp (like the default
+        // lists), so every device seeds the same record and any edit wins. Its tombstone
+        // counts as known, so a deleted packing list stays deleted.
+        if (!data.templates.some((t) => t.id === PACKING_TEMPLATE_ID)) {
+          const packing = defaultPackingList(deps.language?.() ?? 'de');
+          await saveTemplate({
+            id: PACKING_TEMPLATE_ID,
+            name: packing.name,
+            items: [...packing.items],
+            sortKey: keyBetween(null, null),
+            updatedAt: SEED_TIMESTAMP,
+            deletedAt: null,
+          });
+        }
         // A tombstone counts as "known", so deleted default lists are not resurrected.
         if (data.lists.length === 0) await seedListsAndMigrate(data.tags);
         // Colours from the first design → the current palette (idempotent).
@@ -378,7 +430,10 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
 
       async applyRemote(changes) {
         const current = get();
-        const fresh = <T extends Todo | Tag | TodoList>(items: T[], live: Record<string, T>) =>
+        const fresh = <T extends Todo | Tag | TodoList | ChecklistTemplate>(
+          items: T[],
+          live: Record<string, T>,
+        ) =>
           items.filter((r) => {
             const local = live[r.id];
             return !local || newerOf(local, r) === r;
@@ -386,10 +441,14 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
         const todos = fresh(changes.todos, current.todos);
         const tags = fresh(changes.tags, current.tags);
         const lists = fresh(changes.lists, current.lists);
-        const count = todos.length + tags.length + lists.length;
+        const templates = fresh(changes.templates, current.templates);
+        const count = todos.length + tags.length + lists.length + templates.length;
         if (count === 0) return 0;
-        await repo.upsertMany({ todos, tags, lists });
-        const merge = <T extends Todo | Tag | TodoList>(map: Record<string, T>, items: T[]) => {
+        await repo.upsertMany({ todos, tags, lists, templates });
+        const merge = <T extends Todo | Tag | TodoList | ChecklistTemplate>(
+          map: Record<string, T>,
+          items: T[],
+        ) => {
           const next = { ...map };
           for (const r of items) {
             if (r.deletedAt === null) next[r.id] = r;
@@ -401,8 +460,38 @@ export function createOrganizerStore(repo: OrganizerRepository, deps: StoreDeps 
           todos: merge(s.todos, todos),
           tags: merge(s.tags, tags),
           lists: merge(s.lists, lists),
+          templates: merge(s.templates, templates),
         }));
         return count;
+      },
+
+      async addTemplate(name, items) {
+        const template: ChecklistTemplate = {
+          id: deps.newId(),
+          name: cleanTemplateName(name),
+          items: cleanTemplateItems(items),
+          sortKey: keyAfterAll(Object.values(get().templates).map((t) => t.sortKey)),
+          updatedAt: stamp(),
+          deletedAt: null,
+        };
+        await saveTemplate(template);
+        return template;
+      },
+
+      async updateTemplate(id, patch) {
+        const template = requireTemplate(id);
+        await saveTemplate({
+          ...template,
+          ...(patch.name !== undefined && { name: cleanTemplateName(patch.name) }),
+          ...(patch.items !== undefined && { items: cleanTemplateItems(patch.items) }),
+          updatedAt: stamp(),
+        });
+      },
+
+      async deleteTemplate(id) {
+        const template = requireTemplate(id);
+        const now = stamp();
+        await saveTemplate({ ...template, updatedAt: now, deletedAt: now });
       },
     };
   });

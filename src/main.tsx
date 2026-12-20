@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { setupIonicReact } from '@ionic/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { v7 as uuidv7 } from 'uuid';
 
 import '@ionic/react/css/core.css';
 import '@ionic/react/css/normalize.css';
@@ -31,7 +32,11 @@ async function bootstrap() {
   const root = createRoot(document.getElementById('root') as HTMLElement);
   try {
     const repo = await openSqliteRepository();
-    const store = createOrganizerStore(repo);
+    const store = createOrganizerStore(repo, {
+      now: () => new Date(),
+      newId: () => uuidv7(),
+      language: () => i18n.language,
+    });
     await store.getState().load();
     // Android home screen widget + its deep links (no-ops on the web).
     await startWidgetSync(store, i18n).catch((e) => console.warn('Widget sync failed', e));

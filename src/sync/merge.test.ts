@@ -5,7 +5,7 @@ import { parseSyncFile, serializeSyncFile } from './syncFormat';
 
 const T1 = '2026-12-18T10:00:00.000Z';
 const T2 = '2026-12-18T11:00:00.000Z';
-const empty = { tags: [], lists: [] };
+const empty = { tags: [], lists: [], templates: [] };
 
 describe('newerOf', () => {
   it('picks the later change', () => {
@@ -84,6 +84,7 @@ describe('sync file', () => {
       todos: [todo],
       tags: [],
       lists: [],
+      templates: [],
     });
     const withBroken = JSON.parse(text);
     withBroken.todos.push({ id: 'broken' });
@@ -92,6 +93,36 @@ describe('sync file', () => {
     expect(parseSyncFile('not json')).toBeNull();
     expect(parseSyncFile(JSON.stringify({ ...withBroken, version: 99 }))).toBeNull();
     expect(parseSyncFile(JSON.stringify({ format: 'other' }))).toBeNull();
+  });
+
+  it('syncs templates and reads files without them (older app versions)', () => {
+    const template = {
+      id: 'tpl',
+      name: 'Einkauf',
+      items: ['Milch'],
+      sortKey: 'a0',
+      updatedAt: T1,
+      deletedAt: null,
+    };
+    const text = serializeSyncFile({
+      deviceId: 'd1',
+      deviceName: 'Test',
+      writtenAt: T1,
+      todos: [],
+      tags: [],
+      lists: [],
+      templates: [template],
+    });
+    expect(parseSyncFile(text)?.templates).toEqual([template]);
+    const { templates: _, ...old } = JSON.parse(text);
+    expect(parseSyncFile(JSON.stringify(old))?.templates).toEqual([]);
+    const renamed = { ...template, name: 'Einkaufsliste', updatedAt: T2 };
+    expect(
+      diffRemote(
+        { todos: [], ...empty, templates: [template] },
+        { todos: [], ...empty, templates: [renamed] },
+      ).templates,
+    ).toEqual([renamed]);
   });
 
   it('reads todos from devices without checklists as having an empty one', () => {
@@ -103,6 +134,7 @@ describe('sync file', () => {
       todos: [oldTodo as never],
       tags: [],
       lists: [],
+      templates: [],
     });
     expect(parseSyncFile(text)?.todos[0]?.checklist).toEqual([]);
   });

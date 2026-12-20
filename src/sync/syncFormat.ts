@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import {
+  type ChecklistTemplate,
+  ChecklistTemplateSchema,
   type Tag,
   TagSchema,
   type Todo,
@@ -13,6 +15,7 @@ export interface SyncState {
   todos: Todo[];
   tags: Tag[];
   lists: TodoList[];
+  templates: ChecklistTemplate[];
 }
 
 export const SYNC_FORMAT = 'myorganizer-sync';
@@ -31,6 +34,8 @@ const SyncFileSchema = z.object({
   todos: z.array(z.unknown()),
   tags: z.array(z.unknown()),
   lists: z.array(z.unknown()),
+  // Added later: files from older app versions have none.
+  templates: z.array(z.unknown()).default([]),
 });
 
 export interface SyncFile extends SyncState {
@@ -76,5 +81,6 @@ export function parseSyncFile(text: string): SyncFile | null {
     todos: valid(TodoSchema, parsed.data.todos),
     tags: valid(TagSchema, parsed.data.tags),
     lists: valid(TodoListSchema, parsed.data.lists),
+    templates: valid(ChecklistTemplateSchema, parsed.data.templates),
   };
 }

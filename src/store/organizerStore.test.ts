@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { MemoryRepository } from '../data/memoryRepository';
 import { columnTodos } from '../domain/board';
 import type { Tag, Todo } from '../domain/types';
-import { createOrganizerStore, DEFAULT_LISTS } from './organizerStore';
+import { createOrganizerStore, DEFAULT_LISTS, SEED_TIMESTAMP } from './organizerStore';
 
 const NOW = new Date('2026-12-18T10:00:00'); // Friday
 const TODAY = '2026-12-18';
@@ -241,6 +241,28 @@ describe('organizer store', () => {
 
     await ctx.s().updateTodo(a.id, { checklist: [{ id: 'i4', text: 'Käse', done: false }] });
     expect(ctx.s().todos[a.id]?.checklist.map((i) => i.text)).toEqual(['Käse']);
+  });
+
+  it('seeds the packing list once and keeps edits and deletions', async () => {
+    const packing = ctx.s().templates['template-packing'];
+    expect(packing).toMatchObject({ name: 'Packliste', updatedAt: SEED_TIMESTAMP });
+    expect(packing?.items[0]).toBe('Reisepass / Ausweis');
+
+    await ctx.s().updateTemplate('template-packing', { items: [' Zelt ', '', 'Schlafsack'] });
+    const own = await ctx.s().addTemplate(' Einkauf ', ['Milch', 'Brot']);
+    expect(own.name).toBe('Einkauf');
+    expect(ctx.s().templates['template-packing']?.items).toEqual(['Zelt', 'Schlafsack']);
+
+    const reloaded = setup(ctx.repo);
+    await reloaded.s().load();
+    expect(reloaded.s().templates['template-packing']?.items).toEqual(['Zelt', 'Schlafsack']);
+    expect(reloaded.s().templates[own.id]?.items).toEqual(['Milch', 'Brot']);
+
+    await reloaded.s().deleteTemplate('template-packing');
+    await expect(reloaded.s().addTemplate('  ', [])).rejects.toThrow();
+    const again = setup(ctx.repo);
+    await again.s().load();
+    expect(again.s().templates['template-packing']).toBeUndefined();
   });
 
   it('adds, renames and deletes tags', async () => {
