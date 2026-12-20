@@ -92,7 +92,8 @@
       "platform": "Auf diesem Gerät noch nicht verfügbar.",
       "notConfigured": "Keine Google Client-ID konfiguriert (VITE_GOOGLE_CLIENT_ID)."
     },
-    "setupError": "Google lehnt die Anmeldung ab: Für diese App ist im Google-Cloud-Projekt noch kein OAuth-Client eingerichtet (Android: Paketname + SHA-1 des Signaturschlüssels). Siehe README → Google Drive sync."
+    "setupError": "Google lehnt die Anmeldung ab: Für diese App ist im Google-Cloud-Projekt noch kein OAuth-Client eingerichtet (Android: Paketname + SHA-1 des Signaturschlüssels). Siehe README → Google Drive sync.",
+    "banner": "Sync pausiert – die Google-Anmeldung ist abgelaufen."
   },
   "theme": {
     "title": "Darstellung",

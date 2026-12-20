@@ -92,7 +92,8 @@
       "platform": "Not available on this device yet.",
       "notConfigured": "No Google client ID configured (VITE_GOOGLE_CLIENT_ID)."
     },
-    "setupError": "Google rejected the sign-in: there is no OAuth client for this app in the Google Cloud project yet (Android: package name + SHA-1 of the signing key). See README → Google Drive sync."
+    "setupError": "Google rejected the sign-in: there is no OAuth client for this app in the Google Cloud project yet (Android: package name + SHA-1 of the signing key). See README → Google Drive sync.",
+    "banner": "Sync paused – the Google sign-in has expired."
   },
   "theme": {
     "title": "Appearance",

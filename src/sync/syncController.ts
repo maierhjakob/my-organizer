@@ -78,6 +78,8 @@ export function createSyncController(
   providerFor: (auth: GoogleAuth) => SyncProvider = (a) => createDriveProvider((r) => a.token(r)),
 ): SyncController {
   const enabled = () => localStorage.getItem(KEYS.enabled) === '1';
+  // Web: back from signing in at Google, which is how sync gets switched on there.
+  if (auth.signedInByRedirect) localStorage.setItem(KEYS.enabled, '1');
   const status = createStore<SyncStatus>()(() => ({
     phase: enabled() ? 'idle' : 'off',
     lastSyncAt: localStorage.getItem(KEYS.lastSyncAt),

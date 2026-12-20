@@ -77,8 +77,9 @@ Every push to `main` builds and deploys the web app to
 https://maierhjakob.github.io/my-organizer/ (`.github/workflows/pages.yml`: lint, tests, build
 with `BASE_PATH=/my-organizer/`). On an iPhone: open it in Safari → Share → "Add to Home Screen";
 it then starts full-screen and works offline (`public/sw.js`). Data lives in the browser
-(IndexedDB) of that device. Drive sync needs the repository variable `VITE_GOOGLE_CLIENT_ID` and
-`https://maierhjakob.github.io` as an authorized JavaScript origin of that OAuth web client.
+(IndexedDB) of that device. Drive sync needs the repository variable `VITE_GOOGLE_CLIENT_ID` (Settings → Secrets and
+variables → Actions → Variables) and, in that OAuth web client, the authorized redirect URI
+`https://maierhjakob.github.io/my-organizer/` (see the setup below).
 
 ## Android
 
@@ -112,7 +113,9 @@ requested – the app cannot see any other Drive files, and Google classifies it
 - `src/sync/driveProvider.ts` – Drive REST v3 via `fetch`; `googleAuth.ts` – sign-in per platform.
 - `src/sync/syncController.ts` – when: 3 s after a local edit, on resume/visibility, every 5 min.
 - Android: `android/.../sync/GoogleAuthPlugin.java` (Play services `AuthorizationClient`).
-- Web: Google Identity Services; browser tokens last ~1 h, then the app asks to sign in again.
+- Web: full-page redirect to Google and back (`src/sync/webOAuth.ts`, no popup, so it also works
+  as an iPhone home screen app). Tokens last ~1 h (kept in `localStorage`); then a bar on the
+  board offers "Sign in again".
 - iOS: not implemented yet. Deletions older than 60 days are no longer uploaded.
 
 ### One-time setup (Google Cloud Console)
@@ -125,8 +128,10 @@ requested – the app cannot see any other Drive files, and Google classifies it
    - _Android_: package `at.jakob.myorganizer` + SHA-1 of the signing key
      (debug: `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android`;
      the release key needs its own client).
-   - _Web application_: authorized JavaScript origins e.g. `http://localhost:5173` and the
-     production origin; put the client ID into `.env.local` as `VITE_GOOGLE_CLIENT_ID`.
+   - _Web application_: **authorized redirect URIs** exactly as the app's address, with the
+     trailing slash: `http://localhost:5173/` and `https://maierhjakob.github.io/my-organizer/`.
+     Put the client ID into `.env.local` as `VITE_GOOGLE_CLIENT_ID` (local) and into the
+     repository variable of the same name (GitHub Pages).
 
 ## Gotchas
 

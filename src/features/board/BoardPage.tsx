@@ -24,6 +24,7 @@ import { TodoCard } from '../todo/TodoCard';
 import { type EditTarget, TodoEditModal } from '../todo/TodoEditModal';
 import { Column } from './Column';
 import { BACKLOG_COLUMN, type Columns, weekColumnId } from './dragModel';
+import { SyncBanner } from './SyncBanner';
 import { useBoardDnd } from './useBoardDnd';
 
 const FILTER_STORAGE_KEY = 'myorganizer.tagFilter';
@@ -226,6 +227,7 @@ export function BoardPage() {
           <QuickAdd today={today} listId={activeListId} tagIds={activeFilter} />
           <TagFilter selected={activeFilter} onChange={setFilter} />
         </div>
+        <SyncBanner />
       </IonHeader>
 
       <IonContent scrollY={false}>
